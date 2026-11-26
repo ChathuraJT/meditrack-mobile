@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-const LAN_IP = '10.113.207.98';
+const LAN_IP = '192.168.1.7';
 
 function getApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_DJANGO_API_URL || process.env.EXPO_PUBLIC_API_BASE_URL;

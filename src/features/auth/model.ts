@@ -52,6 +52,8 @@ export const profileSchema = z.object({
       'Enter an age from 1 to 120.',
     ),
   gender: z.enum(genders, { error: 'Select a gender option.' }),
+  mother_name: z.string().trim().optional(),
+  father_name: z.string().trim().optional(),
 });
 export const signupSchema = profileSchema
   .extend({
@@ -96,6 +98,8 @@ export const emptyDraft: RegistrationDraft = {
   full_name: '',
   age: '',
   gender: '' as SignupValues['gender'],
+  mother_name: '',
+  father_name: '',
   email: '',
   country: 'LK',
   phone: '',

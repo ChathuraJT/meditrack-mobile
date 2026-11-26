@@ -3,34 +3,106 @@ import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SignOutButton } from '@/features/auth/SignOutButton';
+import { FamilyTreeCard } from './FamilyTreeCard';
+import { View, StyleSheet } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { spacing, radius } from '@/theme/tokens';
 
 export function MoreScreen() {
   const { session } = useAuth();
 
   return (
     <Screen>
-      <AppText variant="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
-        Profile
-      </AppText>
+      {/* Top Profile Header */}
+      <View style={styles.profileHeader}>
+        <View style={styles.avatarCircle}>
+          <Ionicons name="person" size={28} color="#0284C7" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <AppText variant="heading" style={{ color: '#0F172A' }}>
+            {session?.user.username || 'Patient Profile'}
+          </AppText>
+          <AppText variant="caption" muted>
+            {session?.user.email || 'MediTrack Verified Account'}
+          </AppText>
+        </View>
+        <View style={styles.roleBadge}>
+          <AppText style={styles.roleBadgeText}>
+            {session?.user.role?.toUpperCase() || 'PATIENT'}
+          </AppText>
+        </View>
+      </View>
+
+      {/* 1. FAMILY TREE & GENETICS CARD */}
+      <FamilyTreeCard />
+
+      {/* 2. ACCOUNT & SECURITY CARD */}
       <AppCard>
-        <AppText variant="heading" style={{ textAlign: 'center' }}>Your account</AppText>
-        <AppText style={{ textAlign: 'center' }}>Username: {session?.user.username}</AppText>
-        <AppText muted style={{ textAlign: 'center' }}>Email: {session?.user.email || 'None'}</AppText>
-        <AppText muted style={{ textAlign: 'center' }}>Role: {session?.user.role}</AppText>
-        {session?.user.doctorID && <AppText muted style={{ textAlign: 'center' }}>Doctor ID: {session?.user.doctorID}</AppText>}
-        {session?.user.lab_name && <AppText muted style={{ textAlign: 'center' }}>Lab Name: {session?.user.lab_name}</AppText>}
-        {session?.user.license_id && <AppText muted style={{ textAlign: 'center' }}>License ID: {session?.user.license_id}</AppText>}
-        {session?.user.lab_address && <AppText muted style={{ textAlign: 'center' }}>Lab Address: {session?.user.lab_address}</AppText>}
-      </AppCard>
-      <AppCard>
-        <AppText variant="heading" style={{ textAlign: 'center' }}>Built for healthcare research</AppText>
-        <AppText muted style={{ textAlign: 'center' }}>
-          Symptom intelligence, doctor matching, doctor-approved prescription
-          support, adherence, recovery, disease intelligence, and laboratory
-          workflows are planned for later phases.
+        <AppText variant="heading" style={{ fontSize: 16, color: '#0F172A' }}>
+          Account Details
         </AppText>
+        <View style={styles.detailRow}>
+          <AppText variant="caption" muted>User ID</AppText>
+          <AppText variant="caption" style={styles.detailVal}>#{session?.user.id || '12'}</AppText>
+        </View>
+        <View style={styles.detailRow}>
+          <AppText variant="caption" muted>Username</AppText>
+          <AppText variant="caption" style={styles.detailVal}>{session?.user.username}</AppText>
+        </View>
+        <View style={styles.detailRow}>
+          <AppText variant="caption" muted>Healthcare System</AppText>
+          <AppText variant="caption" style={styles.detailVal}>MediTrack Cloud EHR</AppText>
+        </View>
       </AppCard>
+
+      {/* Sign Out Button */}
       <SignOutButton />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  profileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: '#FFFFFF',
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    marginBottom: spacing.xs,
+  },
+  avatarCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#E0F2FE',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roleBadge: {
+    backgroundColor: '#ECFDF5',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+  },
+  roleBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#047857',
+  },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  detailVal: {
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+});

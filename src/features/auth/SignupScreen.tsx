@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { useAuth } from './AuthProvider';
@@ -84,6 +85,27 @@ export function SignupScreen() {
               autoComplete="email"
               textContentType="emailAddress"
             />
+            {/* Family Tree Lineage Anchor */}
+            <View style={{ backgroundColor: '#F8FAFC', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#E2E8F0', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Ionicons name="git-network-outline" size={16} color="#0284C7" />
+                <AppText style={{ fontSize: 13, fontWeight: '700', color: '#0F172A' }}>
+                  Family Health Tree (Lineage Anchor)
+                </AppText>
+              </View>
+              <FormField
+                control={form.control}
+                name="mother_name"
+                label="Mother's full legal name (optional)"
+                autoCapitalize="words"
+              />
+              <FormField
+                control={form.control}
+                name="father_name"
+                label="Father's full legal name (optional)"
+                autoCapitalize="words"
+              />
+            </View>
             <View style={formStyles.stack}>
               <SelectField
                 control={form.control}

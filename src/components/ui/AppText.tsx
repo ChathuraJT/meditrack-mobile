@@ -1,5 +1,5 @@
-import { Text, useColorScheme, type TextProps } from 'react-native';
-import { colors, typography } from '@/theme/tokens';
+import { Text, type TextProps } from 'react-native';
+import { typography } from '@/theme/tokens';
 
 type Props = TextProps & { variant?: keyof typeof typography; muted?: boolean };
 export function AppText({
@@ -8,10 +8,8 @@ export function AppText({
   style,
   ...props
 }: Props) {
-  const isDark = useColorScheme() === 'dark';
-  const defaultColor = muted
-    ? (isDark ? '#94A3B8' : colors.secondary)
-    : (isDark ? '#FFFFFF' : colors.text);
+  // Always maintain high contrast on the clinical light background (#F8FAFC / #FFFFFF)
+  const defaultColor = muted ? '#475569' : '#0F172A';
 
   return (
     <Text

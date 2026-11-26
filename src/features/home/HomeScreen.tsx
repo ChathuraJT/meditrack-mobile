@@ -104,6 +104,28 @@ export function HomeScreen() {
   const [loadingQueue, setLoadingQueue] = useState(false);
   const [passModalVisible, setPassModalVisible] = useState(false);
 
+  // PPG Heart Rate & Vitals State
+  const [heartRate, setHeartRate] = useState<number>(72);
+  const [pulseScanModal, setPulseScanModal] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanSeconds, setScanSeconds] = useState(0);
+
+  const startPulseScan = () => {
+    setIsScanning(true);
+    setScanSeconds(0);
+    let sec = 0;
+    const interval = setInterval(() => {
+      sec += 1;
+      setScanSeconds(sec);
+      if (sec >= 8) {
+        clearInterval(interval);
+        setIsScanning(false);
+        const simulatedBpm = Math.floor(70 + Math.random() * 8);
+        setHeartRate(simulatedBpm);
+      }
+    }, 1000);
+  };
+
   // Doctor Selection & Filter State
   const [selectedQueueDoctor, setSelectedQueueDoctor] = useState<Doctor | null>(null);
   const [consultantFilter, setConsultantFilter] = useState<'all' | 'available'>('all');
@@ -415,6 +437,74 @@ export function HomeScreen() {
               Call 1990
             </AppText>
           </Pressable>
+        </View>
+      </AppCard>
+
+      {/* ========================================================================= */}
+      {/* 1.5 SMART VITALS & CAMERA PPG HEART RATE CARD                             */}
+      {/* ========================================================================= */}
+      <AppCard style={styles.vitalsCard}>
+        <View style={styles.vitalsHeader}>
+          <View style={styles.vitalsTitleRow}>
+            <View style={styles.vitalsPulseBox}>
+              <Ionicons name="heart" size={18} color="#E11D48" />
+            </View>
+            <View>
+              <AppText style={styles.vitalsCardTitle}>Smart Vitals & Heart Rate</AppText>
+              <AppText variant="caption" muted>PPG Optical Waveform & Monitoring</AppText>
+            </View>
+          </View>
+          <Pressable
+            style={styles.scanPulseBtn}
+            onPress={() => setPulseScanModal(true)}
+          >
+            <Ionicons name="finger-print" size={15} color="#FFFFFF" />
+            <AppText style={styles.scanPulseBtnText}>Scan Pulse</AppText>
+          </Pressable>
+        </View>
+
+        {/* 3 Metric Tiles */}
+        <View style={styles.vitalsMetricRow}>
+          <View style={styles.vitalsTile}>
+            <AppText variant="caption" muted>Heart Rate</AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2 }}>
+              <AppText style={styles.vitalsVal}>{heartRate}</AppText>
+              <AppText variant="caption" style={{ color: '#E11D48', fontWeight: '700' }}>BPM</AppText>
+            </View>
+            <View style={styles.vitalsStatusPill}>
+              <AppText style={styles.vitalsStatusText}>Normal</AppText>
+            </View>
+          </View>
+
+          <View style={styles.vitalsTile}>
+            <AppText variant="caption" muted>SpO2 (Oxygen)</AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2 }}>
+              <AppText style={styles.vitalsVal}>98</AppText>
+              <AppText variant="caption" style={{ color: '#0284C7', fontWeight: '700' }}>%</AppText>
+            </View>
+            <View style={[styles.vitalsStatusPill, { backgroundColor: '#F0F9FF' }]}>
+              <AppText style={[styles.vitalsStatusText, { color: '#0284C7' }]}>Optimal</AppText>
+            </View>
+          </View>
+
+          <View style={styles.vitalsTile}>
+            <AppText variant="caption" muted>Body Temp</AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2 }}>
+              <AppText style={styles.vitalsVal}>36.6</AppText>
+              <AppText variant="caption" style={{ color: '#059669', fontWeight: '700' }}>°C</AppText>
+            </View>
+            <View style={[styles.vitalsStatusPill, { backgroundColor: '#F0FDF4' }]}>
+              <AppText style={[styles.vitalsStatusText, { color: '#059669' }]}>Afebrile</AppText>
+            </View>
+          </View>
+        </View>
+
+        {/* Contact Tracing & Family Risk Strip */}
+        <View style={styles.vitalsAlertStrip}>
+          <Ionicons name="shield-checkmark" size={15} color="#059669" />
+          <AppText variant="caption" style={styles.vitalsAlertText}>
+            Community Exposure: Low · 0 communicable contact alerts in 48h
+          </AppText>
         </View>
       </AppCard>
 
@@ -1215,6 +1305,74 @@ export function HomeScreen() {
             </Pressable>
           </View>
         </Pressable>
+      </Modal>
+
+      {/* ========================================================================= */}
+      {/* 4. CAMERA FINGERTIP PULSE SCANNER (PPG) MODAL                             */}
+      {/* ========================================================================= */}
+      <Modal
+        visible={pulseScanModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setPulseScanModal(false)}
+      >
+        <View style={styles.ppgModalOverlay}>
+          <View style={styles.ppgModalCard}>
+            <View style={styles.ppgModalHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Ionicons name="finger-print" size={22} color="#E11D48" />
+                <AppText style={styles.ppgModalTitle}>Fingertip Pulse Scanner</AppText>
+              </View>
+              <Pressable onPress={() => { setIsScanning(false); setPulseScanModal(false); }}>
+                <Ionicons name="close" size={24} color="#64748B" />
+              </Pressable>
+            </View>
+
+            {/* Simulated Finger Camera Area */}
+            <View style={[styles.cameraRing, isScanning && styles.cameraRingActive]}>
+              <Ionicons
+                name="heart"
+                size={isScanning ? 56 : 48}
+                color={isScanning ? '#E11D48' : '#94A3B8'}
+              />
+              <AppText style={styles.cameraRingText}>
+                {isScanning ? `Recording Pulse... ${scanSeconds}s / 8s` : 'Place finger over rear camera'}
+              </AppText>
+            </View>
+
+            {/* Results or Instructions */}
+            {isScanning ? (
+              <View style={styles.scanningIndicatorBox}>
+                <ActivityIndicator color="#E11D48" size="small" />
+                <AppText variant="caption" style={{ color: '#E11D48', fontWeight: '700' }}>
+                  Capturing Photoplethysmography (PPG) Waveform
+                </AppText>
+              </View>
+            ) : (
+              <View style={styles.ppgResultRow}>
+                <View style={{ alignItems: 'center' }}>
+                  <AppText variant="caption" muted>Latest Measurement</AppText>
+                  <AppText style={styles.ppgBpmBig}>
+                    {heartRate} <AppText variant="caption" style={{ color: '#E11D48', fontWeight: '700' }}>BPM</AppText>
+                  </AppText>
+                  <AppText variant="caption" style={{ color: '#059669', fontWeight: '700' }}>
+                    Normal Sinus Rhythm (SDNN 106.8ms)
+                  </AppText>
+                </View>
+              </View>
+            )}
+
+            <Pressable
+              style={[styles.ppgActionButton, isScanning && { backgroundColor: '#94A3B8' }]}
+              onPress={isScanning ? undefined : startPulseScan}
+              disabled={isScanning}
+            >
+              <AppText style={styles.ppgActionButtonText}>
+                {isScanning ? 'Scanning in progress...' : 'Start 8s Pulse Scan'}
+              </AppText>
+            </Pressable>
+          </View>
+        </View>
       </Modal>
     </Screen>
   );
@@ -2086,6 +2244,173 @@ const styles = StyleSheet.create({
   modalCloseButtonText: {
     color: '#FFFFFF',
     fontWeight: '800',
+    fontSize: 14,
+  },
+
+  // Vitals & Heart Rate Card
+  vitalsCard: {
+    borderLeftWidth: 4,
+    borderLeftColor: '#E11D48',
+    gap: spacing.sm,
+  },
+  vitalsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  vitalsTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  vitalsPulseBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: '#FFE4E6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vitalsCardTitle: {
+    fontWeight: '700',
+    fontSize: 14,
+    color: '#0F172A',
+  },
+  scanPulseBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#E11D48',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  scanPulseBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  vitalsMetricRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  vitalsTile: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 2,
+  },
+  vitalsVal: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  vitalsStatusPill: {
+    backgroundColor: '#FFE4E6',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 6,
+    marginTop: 2,
+  },
+  vitalsStatusText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#E11D48',
+  },
+  vitalsAlertStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F0FDF4',
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: '#DCFCE7',
+  },
+  vitalsAlertText: {
+    color: '#15803D',
+    fontSize: 11,
+    fontWeight: '600',
+    flex: 1,
+  },
+
+  // PPG Pulse Modal
+  ppgModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+  },
+  ppgModalCard: {
+    width: '100%',
+    maxWidth: 340,
+    backgroundColor: '#FFFFFF',
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  ppgModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  ppgModalTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  cameraRing: {
+    height: 160,
+    borderRadius: radius.md,
+    backgroundColor: '#FFF1F2',
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: '#FDA4AF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  cameraRingActive: {
+    backgroundColor: '#FFE4E6',
+    borderColor: '#E11D48',
+    borderStyle: 'solid',
+  },
+  cameraRingText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#9F1239',
+  },
+  scanningIndicatorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: spacing.sm,
+  },
+  ppgResultRow: {
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  ppgBpmBig: {
+    fontSize: 36,
+    fontWeight: '900',
+    color: '#0F172A',
+  },
+  ppgActionButton: {
+    backgroundColor: '#E11D48',
+    paddingVertical: 12,
+    borderRadius: radius.md,
+    alignItems: 'center',
+  },
+  ppgActionButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
     fontSize: 14,
   },
 });

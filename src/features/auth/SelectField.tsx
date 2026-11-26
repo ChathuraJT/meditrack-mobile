@@ -49,7 +49,7 @@ export function SelectField<T extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => (
         <View style={{ gap: spacing.xs }}>
-          <AppText style={{ color: isDark ? '#E2E8F0' : colors.text, fontWeight: '600', fontSize: 14 }}>
+          <AppText style={{ color: '#0F172A', fontWeight: '700', fontSize: 13.5, marginBottom: 2 }}>
             {label}
           </AppText>
           <Pressable
@@ -65,24 +65,24 @@ export function SelectField<T extends FieldValues>({
             style={[
               styles.select,
               {
-                borderColor: fieldState.error ? colors.error : (isDark ? '#2D557C' : colors.border),
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#FFFFFF',
+                borderColor: fieldState.error ? '#E11D48' : '#CBD5E1',
+                backgroundColor: '#F8FAFC',
               },
             ]}
           >
-            <AppText style={{ flex: 1, color: isDark ? '#FFFFFF' : colors.text }}>
+            <AppText style={{ flex: 1, color: '#0F172A', fontWeight: '500' }}>
               {options.find((o) => o.value === field.value)?.label ??
                 'Select an option'}
             </AppText>
             <Ionicons
               name="chevron-down-outline"
               size={20}
-              color={isDark ? '#7E9BB8' : colors.secondary}
+              color="#475569"
             />
           </Pressable>
           {fieldState.error && (
             <AppText
-              style={{ color: isDark ? '#FCA5A5' : colors.error, fontSize: 13 }}
+              style={{ color: '#E11D48', fontSize: 12, fontWeight: '600', marginTop: 2 }}
               accessibilityLiveRegion="polite"
             >
               {fieldState.error.message}

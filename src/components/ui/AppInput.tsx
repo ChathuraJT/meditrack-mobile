@@ -12,16 +12,16 @@ type Props = TextInputProps & {
 
 export function AppInput({ label, error, style, rightAccessory, ...props }: Props) {
   const id = useId();
-  const isDark = useColorScheme() === 'dark';
 
   return (
     <View style={styles.container}>
       <AppText
         nativeID={id}
         style={{
-          color: isDark ? '#E2E8F0' : colors.text,
-          fontWeight: '600',
-          fontSize: 14,
+          color: '#0F172A',
+          fontWeight: '700',
+          fontSize: 13.5,
+          marginBottom: 2,
         }}
       >
         {label}
@@ -30,8 +30,8 @@ export function AppInput({ label, error, style, rightAccessory, ...props }: Prop
         style={[
           styles.inputWrapper,
           {
-            borderColor: error ? colors.error : (isDark ? '#2D557C' : colors.border),
-            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#FFFFFF',
+            borderColor: error ? '#E11D48' : '#CBD5E1',
+            backgroundColor: '#F8FAFC',
           },
         ]}
       >
@@ -40,10 +40,10 @@ export function AppInput({ label, error, style, rightAccessory, ...props }: Prop
           accessibilityLabel={props.accessibilityLabel ?? label}
           accessibilityHint={error ?? props.accessibilityHint}
           accessibilityLabelledBy={id}
-          placeholderTextColor={isDark ? '#7E9BB8' : colors.secondary}
+          placeholderTextColor="#94A3B8"
           style={[
             styles.input,
-            { color: isDark ? '#FFFFFF' : colors.text },
+            { color: '#0F172A' },
             style,
           ]}
         />
@@ -52,7 +52,7 @@ export function AppInput({ label, error, style, rightAccessory, ...props }: Prop
         )}
       </View>
       {error && (
-        <AppText accessibilityLiveRegion="polite" style={{ color: isDark ? '#FCA5A5' : colors.error, fontSize: 13 }}>
+        <AppText accessibilityLiveRegion="polite" style={{ color: '#E11D48', fontSize: 12, fontWeight: '600', marginTop: 2 }}>
           {error}
         </AppText>
       )}

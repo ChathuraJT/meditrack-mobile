@@ -19,41 +19,33 @@ export function AuthScreen({
   description,
   children,
 }: PropsWithChildren<{ title: string; description: string }>) {
-  const { available } = useAuth();
-  const isDark = useColorScheme() === 'dark';
-  const brandColor = isDark ? '#38BDF8' : colors.primary;
+  const brandColor = '#0284C7';
 
   return (
     <Screen edges={['top', 'left', 'right', 'bottom']}>
-      <View style={styles.brand}>
-        <Ionicons
-          name="medical-outline"
-          size={32}
-          color={brandColor}
-          accessible={false}
-        />
-        <AppText variant="heading" style={{ color: brandColor, fontWeight: '700' }}>
-          MediTrack
-        </AppText>
-      </View>
-      <View style={styles.headerStack}>
-        <AppText variant="title" accessibilityRole="header" style={[styles.centerText, { color: isDark ? '#FFFFFF' : colors.text }]}>
-          {title}
-        </AppText>
-        <AppText muted style={[styles.centerText, { color: isDark ? '#94A3B8' : colors.secondary }]}>
-          {description}
-        </AppText>
-      </View>
-
-      {!available && (
-        <AppCard>
-          <AppText accessibilityRole="alert" style={styles.centerText}>
-            Authentication is unavailable because Supabase is not configured.
-            You can preview these forms, but cannot submit them.
+      <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: spacing.sm }}>
+        <View style={styles.brand}>
+          <Ionicons
+            name="medical"
+            size={32}
+            color={brandColor}
+            accessible={false}
+          />
+          <AppText variant="heading" style={{ color: brandColor, fontWeight: '800', fontSize: 24 }}>
+            MediTrack
           </AppText>
-        </AppCard>
-      )}
-      {children}
+        </View>
+        <View style={styles.headerStack}>
+          <AppText variant="title" accessibilityRole="header" style={[styles.centerText, { color: '#0F172A', fontWeight: '900', fontSize: 28 }]}>
+            {title}
+          </AppText>
+          <AppText muted style={[styles.centerText, { color: '#475569', fontSize: 14, fontWeight: '500' }]}>
+            {description}
+          </AppText>
+        </View>
+
+        {children}
+      </View>
     </Screen>
   );
 }
@@ -115,16 +107,19 @@ export function FormField<T extends FieldValues>({
   );
 }
 export function Feedback({ message }: { message: string }) {
-  const isDark = useColorScheme() === 'dark';
-  return message ? (
-    <AppText
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      style={{ color: isDark ? '#FCA5A5' : colors.error, fontWeight: '500' }}
-    >
-      {message}
-    </AppText>
-  ) : null;
+  if (!message) return null;
+  return (
+    <View style={{ backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECDD3', padding: spacing.sm, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Ionicons name="alert-circle" size={18} color="#E11D48" />
+      <AppText
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        style={{ color: '#BE123C', fontWeight: '600', fontSize: 13, flex: 1 }}
+      >
+        {message}
+      </AppText>
+    </View>
+  );
 }
 export function TextAction({
   label,
@@ -135,7 +130,6 @@ export function TextAction({
   onPress: () => void;
   disabled?: boolean;
 }) {
-  const isDark = useColorScheme() === 'dark';
   return (
     <Pressable
       accessibilityRole="button"
@@ -144,7 +138,7 @@ export function TextAction({
       onPress={onPress}
       style={styles.action}
     >
-      <AppText style={{ color: isDark ? '#38BDF8' : colors.primary, textAlign: 'center', fontWeight: '600' }}>
+      <AppText style={{ color: '#0284C7', textAlign: 'center', fontWeight: '700', fontSize: 14 }}>
         {label}
       </AppText>
     </Pressable>
