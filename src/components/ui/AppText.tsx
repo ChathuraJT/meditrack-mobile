@@ -1,5 +1,7 @@
 import { Text, type TextProps } from 'react-native';
-import { typography } from '@/theme/tokens';
+import { typography, useThemeColors } from '@/theme/tokens';
+import { useContext } from 'react';
+import { CareCardTextContext } from './CareCard';
 
 type Props = TextProps & { variant?: keyof typeof typography; muted?: boolean };
 export function AppText({
@@ -8,7 +10,8 @@ export function AppText({
   style,
   ...props
 }: Props) {
-  // Always maintain high contrast on the clinical light background (#F8FAFC / #FFFFFF)
+  const card = useContext(CareCardTextContext);
+  // Always maintain high contrast on clinical light surfaces
   const defaultColor = muted ? '#475569' : '#0F172A';
 
   return (
@@ -16,10 +19,11 @@ export function AppText({
       {...props}
       style={[
         typography[variant],
-        { color: defaultColor },
+        {
+          color: card ? (muted ? card.supporting : card.heading) : defaultColor,
+        },
         style,
       ]}
     />
   );
 }
-

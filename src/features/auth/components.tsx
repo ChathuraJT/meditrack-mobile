@@ -2,7 +2,7 @@ import { AppCard } from '@/components/ui/AppCard';
 import { AppInput } from '@/components/ui/AppInput';
 import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
-import { colors, spacing } from '@/theme/tokens';
+import { spacing, useThemeColors } from '@/theme/tokens';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import {
@@ -11,7 +11,8 @@ import {
   type FieldValues,
   type Path,
 } from 'react-hook-form';
-import { Pressable, StyleSheet, View, useColorScheme, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
+import { useColorScheme } from '@/theme/ThemeProvider';
 import { useAuth } from './AuthProvider';
 
 export function AuthScreen({
@@ -20,6 +21,9 @@ export function AuthScreen({
   children,
 }: PropsWithChildren<{ title: string; description: string }>) {
   const brandColor = '#0284C7';
+  const { available } = useAuth();
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
 
   return (
     <Screen edges={['top', 'left', 'right', 'bottom']}>
@@ -44,6 +48,15 @@ export function AuthScreen({
           </AppText>
         </View>
 
+        {!available && (
+          <AppCard>
+            <AppText accessibilityRole="alert" style={styles.centerText}>
+              Authentication is unavailable because the backend address is not
+              configured. You can preview these forms, but cannot submit them.
+            </AppText>
+          </AppCard>
+        )}
+
         {children}
       </View>
     </Screen>
@@ -61,7 +74,10 @@ export function FormField<T extends FieldValues>({
   label: string;
   password?: boolean;
 } & TextInputProps) {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   const [visible, setVisible] = useState(false);
+  const isDark = useColorScheme() === 'dark';
   return (
     <Controller
       control={control}
@@ -94,7 +110,7 @@ export function FormField<T extends FieldValues>({
                 >
                   <Ionicons
                     name={visible ? 'eye-off-outline' : 'eye-outline'}
-                    color={useColorScheme() === 'dark' ? '#38BDF8' : colors.primary}
+                    color={isDark ? '#38BDF8' : colors.primary}
                     size={22}
                   />
                 </Pressable>
@@ -130,6 +146,8 @@ export function TextAction({
   onPress: () => void;
   disabled?: boolean;
 }) {
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
   return (
     <Pressable
       accessibilityRole="button"
@@ -171,28 +189,29 @@ export function useCooldown(sentAt: number) {
   return Math.max(0, Math.min(60, Math.ceil((sentAt + 60000 - now) / 1000)));
 }
 export const formStyles = StyleSheet.create({ stack: { gap: spacing.md } });
-const styles = StyleSheet.create({
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-  },
-  headerStack: {
-    gap: spacing.sm,
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  stack: { gap: spacing.sm },
-  eyeButton: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  action: { minHeight: 48, padding: spacing.sm, justifyContent: 'center' },
-});
+const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
+  StyleSheet.create({
+    brand: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.md,
+    },
+    headerStack: {
+      gap: spacing.sm,
+      alignItems: 'center',
+      marginBottom: spacing.sm,
+    },
+    centerText: {
+      textAlign: 'center',
+    },
+    stack: { gap: spacing.sm },
+    eyeButton: {
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    action: { minHeight: 48, padding: spacing.sm, justifyContent: 'center' },
+  });

@@ -3,6 +3,9 @@
 # dependencies
 node_modules/
 
+# Research dependency download cache
+research/.wheel-cache/
+
 # Expo
 .expo/
 dist/
@@ -44,6 +47,9 @@ example
 
 # MediTrack local state and secrets
 coverage/
+research/.venv/
+research/.wheel-cache/
+scripts/__pycache__/
 .env
 .env.*
 !.env.example
