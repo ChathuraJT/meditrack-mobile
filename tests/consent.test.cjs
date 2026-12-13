@@ -415,6 +415,7 @@ test('root navigation gates auth and patient deep links and preserves onboarding
       ConsentProvider: container,
       useConsentController: () => consent,
       useConsentState: () => ({ ready: true, error: null }),
+      useRequiredAccepted: (controller) => controller.requiredAccepted(),
     },
   });
   const routes = () =>

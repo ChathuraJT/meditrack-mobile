@@ -9,7 +9,10 @@ import { Screen } from '@/components/ui/Screen';
 import { spacing, useThemeColors } from '@/theme/tokens';
 import { useTrackingController, useTrackingState } from './TrackingProvider';
 import type { TrackingController } from './controller';
-import { useConsentController } from '@/features/consent/ConsentProvider';
+import {
+  useCanTrack,
+  useConsentController,
+} from '@/features/consent/ConsentProvider';
 
 export function TrackingScreen() {
   const controller = useTrackingController();
@@ -23,7 +26,7 @@ export function TrackingScreen() {
 }
 
 function TrackingContent({ controller }: { controller: TrackingController }) {
-  const consent = useConsentController();
+  const canTrack = useCanTrack(useConsentController());
   const state = useTrackingState(controller);
   const palette = useThemeColors();
   const [confirmClear, setConfirmClear] = useState(false);
@@ -61,7 +64,7 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
             value={state.enabled}
             disabled={
               !state.ready ||
-              (!state.enabled && !consent?.canTrack()) ||
+              (!state.enabled && !canTrack) ||
               (!state.enabled && (state.busy || state.pendingOff))
             }
             trackColor={{ false: palette.border, true: palette.accent }}

@@ -15,11 +15,15 @@ import { Screen } from '@/components/ui/Screen';
 import { spacing, useThemeColors } from '@/theme/tokens';
 import { NearbyController } from './controller';
 import { availabilityMessage, createScanner } from './scanner';
-import { useConsentController } from '@/features/consent/ConsentProvider';
+import {
+  useCanTrack,
+  useConsentController,
+} from '@/features/consent/ConsentProvider';
 
 export function NearbyDevicesScreen() {
   const colors = useThemeColors();
   const consent = useConsentController();
+  const canTrack = useCanTrack(consent);
   const controller = useMemo(
     () =>
       new NearbyController(
@@ -89,7 +93,7 @@ export function NearbyDevicesScreen() {
             {!active && (
               <AppButton
                 label="Start scan"
-                disabled={!consent?.canTrack()}
+                disabled={!canTrack}
                 onPress={() => void controller.start()}
               />
             )}

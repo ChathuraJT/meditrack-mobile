@@ -62,3 +62,23 @@ export function useConsentState(controller: ConsentController) {
     controller.getSnapshot,
   );
 }
+
+// Read derived permissions through the store, never by calling the controller
+// during render: React Compiler would keep the first result until a remount.
+export function useRequiredAccepted(controller: ConsentController) {
+  return useSyncExternalStore(
+    controller.subscribe,
+    controller.requiredAccepted,
+    controller.requiredAccepted,
+  );
+}
+const noSubscription = () => () => {};
+const denied = () => false;
+export function useCanTrack(controller: ConsentController | null) {
+  const snapshot = controller?.canTrack ?? denied;
+  return useSyncExternalStore(
+    controller?.subscribe ?? noSubscription,
+    snapshot,
+    snapshot,
+  );
+}

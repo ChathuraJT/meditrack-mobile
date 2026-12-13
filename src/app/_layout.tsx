@@ -15,6 +15,7 @@ import {
   ConsentProvider,
   useConsentController,
   useConsentState,
+  useRequiredAccepted,
 } from '@/features/consent/ConsentProvider';
 import type { ConsentController } from '@/features/consent/controller';
 
@@ -31,6 +32,7 @@ function Routes() {
 
 function ConsentRoutes({ consent }: { consent: ConsentController }) {
   const consentState = useConsentState(consent);
+  const accepted = useRequiredAccepted(consent);
   const colors = useThemeColors();
   const auth = useAuth();
   const destination = launchDestination(
@@ -58,7 +60,6 @@ function ConsentRoutes({ consent }: { consent: ConsentController }) {
         />
       </Screen>
     );
-  const accepted = consent.requiredAccepted();
   if (auth.error && accepted)
     return (
       <Screen>
