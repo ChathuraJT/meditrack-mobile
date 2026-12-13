@@ -28,9 +28,10 @@ export function AppInput({
       <AppText
         nativeID={id}
         style={{
-          color: isDark ? '#E2E8F0' : colors.text,
-          fontWeight: '600',
-          fontSize: 14,
+          color: isDark ? '#E2E8F0' : '#0F172A',
+          fontWeight: '700',
+          fontSize: 13.5,
+          marginBottom: 2,
         }}
       >
         {label}
@@ -39,14 +40,8 @@ export function AppInput({
         style={[
           styles.inputWrapper,
           {
-            borderColor: error
-              ? colors.error
-              : isDark
-                ? '#2D557C'
-                : colors.border,
-            backgroundColor: isDark
-              ? 'rgba(255, 255, 255, 0.08)'
-              : colors.surface,
+            borderColor: error ? '#E11D48' : isDark ? '#2D557C' : '#CBD5E1',
+            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F8FAFC',
           },
         ]}
       >
@@ -55,10 +50,10 @@ export function AppInput({
           accessibilityLabel={props.accessibilityLabel ?? label}
           accessibilityHint={error ?? props.accessibilityHint}
           accessibilityLabelledBy={id}
-          placeholderTextColor={isDark ? '#7E9BB8' : colors.secondary}
+          placeholderTextColor={isDark ? '#7E9BB8' : '#94A3B8'}
           style={[
             styles.input,
-            { color: isDark ? '#FFFFFF' : colors.text },
+            { color: isDark ? '#FFFFFF' : '#0F172A' },
             style,
           ]}
         />
@@ -67,10 +62,7 @@ export function AppInput({
         )}
       </View>
       {error && (
-        <AppText
-          accessibilityLiveRegion="polite"
-          style={{ color: isDark ? '#FCA5A5' : colors.error, fontSize: 13 }}
-        >
+        <AppText accessibilityLiveRegion="polite" style={{ color: isDark ? '#FCA5A5' : '#E11D48', fontSize: 12, fontWeight: '600', marginTop: 2 }}>
           {error}
         </AppText>
       )}

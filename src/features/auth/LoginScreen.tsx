@@ -24,10 +24,9 @@ import { loginSchema, parseIdentifier } from './model';
 export function LoginScreen() {
   const colors = useThemeColors();
   const styles = createStyles(colors);
-  const isDark = useColorScheme() === 'dark';
-  const primaryColor = isDark ? '#38BDF8' : colors.primary;
-  const dividerLineColor = isDark ? '#1C4A75' : colors.border;
-  const dividerTextColor = isDark ? '#94A3B8' : colors.secondary;
+  const primaryColor = '#0284C7';
+  const dividerLineColor = '#E2E8F0';
+  const dividerTextColor = '#64748B';
 
   const { available, signIn, setPendingPhone, setDraft } = useAuth();
   const [message, setMessage] = useState('');
@@ -203,11 +202,7 @@ export function LoginScreen() {
                   { borderColor: primaryColor },
                   pressed && [
                     styles.socialCircleButtonPressed,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(56, 189, 248, 0.15)'
-                        : 'rgba(20, 93, 160, 0.08)',
-                    },
+                    { backgroundColor: 'rgba(2, 132, 199, 0.1)' },
                   ],
                 ]}
               >
@@ -223,11 +218,7 @@ export function LoginScreen() {
                   { borderColor: primaryColor },
                   pressed && [
                     styles.socialCircleButtonPressed,
-                    {
-                      backgroundColor: isDark
-                        ? 'rgba(56, 189, 248, 0.15)'
-                        : 'rgba(20, 93, 160, 0.08)',
-                    },
+                    { backgroundColor: 'rgba(2, 132, 199, 0.1)' },
                   ],
                 ]}
               >

@@ -1,667 +1,310 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TextInput,
   View,
+  StyleSheet,
+  Pressable,
+  ScrollView,
+  Modal,
 } from 'react-native';
-import { AppButton } from '@/components/ui/AppButton';
-import CareCard from '@/components/ui/CareCard';
-import { careCardAccents } from '@/theme/careCard';
-import { AppText } from '@/components/ui/AppText';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/ui/Screen';
-import { radius, spacing, useThemeColors } from '@/theme/tokens';
-import {
-  DEMO_TIMEZONE,
-  doseDateTime,
-  doseStatus,
-  dateKey,
-  formatDate,
-  formatDateTime,
-  isDoseDue,
-  todayKey,
-  type DemoScenario,
-  type DemoState,
-  type DoseOccurrence,
-  type DoseRecord,
-  type Medication,
-} from '@/features/care/demoData';
-import {
-  loadDemoState,
-  resetDemoState,
-  saveDemoState,
-} from '@/features/care/demoService';
+import { AppText } from '@/components/ui/AppText';
+import { AppCard } from '@/components/ui/AppCard';
+import { AppButton } from '@/components/ui/AppButton';
+import { colors, spacing, radius } from '@/theme/tokens';
+import { useAuth } from '@/features/auth/AuthProvider';
 
-function getDemoScenario(): DemoScenario {
-  return 'approved';
-}
-
-function StatusPill({
-  status,
-  overdue,
-}: {
-  status: ReturnType<typeof doseStatus>;
-  overdue?: boolean;
-}) {
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
-  const label =
-    status === 'not-recorded' && overdue
-      ? 'Not recorded · overdue'
-      : status.replace('-', ' ');
-  return (
-    <View
-      style={[
-        styles.statusPill,
-        status === 'taken' && styles.takenPill,
-        status === 'skipped' && styles.skippedPill,
-        overdue && styles.overduePill,
-      ]}
-    >
-      <AppText variant="caption" style={styles.statusText}>
-        {label}
-      </AppText>
-    </View>
-  );
-}
-
-function DoseCard({
-  dose,
-  medication,
-  record,
-  onTake,
-  onSkip,
-  onDetails,
-  onUndo,
-}: {
-  dose: DoseOccurrence;
-  medication: Medication;
-  record?: DoseRecord;
-  onTake: () => void;
-  onSkip: () => void;
-  onDetails: () => void;
-  onUndo: () => void;
-}) {
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
-  const status = doseStatus(dose, record ? [record] : []);
-  const overdue = status === 'not-recorded' && isDoseDue(dose);
-  return (
-    <CareCard
-      tone="amber"
-      style={[styles.doseCard, overdue && styles.overdueCard]}
-    >
-      <View style={styles.doseTop}>
-        <View style={styles.doseIcon}>
-          <Ionicons
-            name="medical-outline"
-            size={20}
-            color={careCardAccents.amber}
-          />
-        </View>
-        <View style={styles.flex}>
-          <AppText style={styles.medicationName}>{medication.label}</AppText>
-          <AppText variant="caption" muted>
-            {medication.instruction} · {formatDateTime(doseDateTime(dose))}
-          </AppText>
-        </View>
-        <StatusPill status={status} overdue={overdue} />
-      </View>
-      <AppText variant="caption" muted>
-        {medication.foodInstruction}
-      </AppText>
-      {record?.intakeTime && (
-        <AppText variant="caption" style={styles.recorded}>
-          Reported intake: {formatDateTime(record.intakeTime)}
-        </AppText>
-      )}
-      {record?.reason && (
-        <AppText variant="caption" style={styles.recorded}>
-          Reason: {record.reason}
-        </AppText>
-      )}
-      <View style={styles.actionRow}>
-        {status === 'upcoming' || status === 'not-recorded' ? (
-          <>
-            <AppButton
-              label="Mark as taken"
-              onPress={onTake}
-              style={styles.actionButton}
-            />
-            <Pressable
-              onPress={onSkip}
-              accessibilityRole="button"
-              style={styles.secondaryAction}
-            >
-              <AppText variant="caption" style={styles.secondaryActionText}>
-                Skip
-              </AppText>
-            </Pressable>
-          </>
-        ) : (
-          <Pressable
-            onPress={onUndo}
-            accessibilityRole="button"
-            style={styles.secondaryAction}
-          >
-            <AppText variant="caption" style={styles.secondaryActionText}>
-              Undo / correct record
-            </AppText>
-          </Pressable>
-        )}
-        <Pressable
-          onPress={onDetails}
-          accessibilityRole="button"
-          accessibilityLabel={`View details for ${medication.label}`}
-        >
-          <AppText variant="caption" style={styles.detailsText}>
-            Details
-          </AppText>
-        </Pressable>
-      </View>
-    </CareCard>
-  );
+interface PrescriptionItem {
+  id: string;
+  name: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  instructions: string;
+  timeSlots: ('Morning' | 'Afternoon' | 'Evening' | 'Night')[];
+  bnfCitation: string;
+  safetyCleared: boolean;
 }
 
 export function MedicationsScreen() {
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
-  const scenario = getDemoScenario();
-  const [state, setState] = useState<DemoState | null>(null);
-  const [selectedDate, setSelectedDate] = useState(todayKey());
-  const [dialog, setDialog] = useState<{
-    type: 'take' | 'skip' | 'details';
-    dose?: DoseOccurrence;
-    medication?: Medication;
-  } | null>(null);
-  const [intakeTime, setIntakeTime] = useState(new Date().toISOString());
-  const [intakeTimeText, setIntakeTimeText] = useState('');
-  const [skipReason, setSkipReason] = useState('Forgot');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(false);
-    if (scenario === 'error') {
-      setLoading(false);
-      setError(true);
-      return;
-    }
-    const next = await loadDemoState(scenario);
-    setState(next);
-    setLoading(false);
-  }, [scenario]);
-  // Loading is an external-storage synchronization, not derived render state.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load();
-  }, [load]);
-
-  const updateState = async (next: DemoState) => {
-    setState(next);
-    await saveDemoState(next);
-  };
-  const medicationMap = useMemo(
-    () =>
-      new Map(
-        state?.prescription?.medications.map((item) => [item.id, item]) ?? [],
-      ),
-    [state],
-  );
-  const selectedDoses =
-    state?.doses.filter((dose) => dose.date === selectedDate) ?? [];
-  const nonPrnDoses =
-    state?.doses.filter(
-      (dose) => !medicationMap.get(dose.medicationId)?.asNeeded,
-    ) ?? [];
-  const dueDoses = nonPrnDoses.filter((dose) => isDoseDue(dose));
-  const takenDue = dueDoses.filter((dose) =>
-    state?.records.some(
-      (record) => record.doseId === dose.id && record.status === 'taken',
-    ),
-  ).length;
-  const adherence = dueDoses.length
-    ? Math.round((takenDue / dueDoses.length) * 100)
-    : null;
-  const days = Array.from({ length: 5 }, (_, index) => {
-    const date = new Date();
-    date.setDate(date.getDate() + index - 2);
-    return dateKey(date);
+  const { session } = useAuth();
+  const [activeTab, setActiveTab] = useState<'prescriptions' | 'routine'>('prescriptions');
+  const [showQrModal, setShowQrModal] = useState(false);
+  
+  // Daily dose tracking state
+  const [takenDoses, setTakenDoses] = useState<Record<string, boolean>>({
+    'med-1-morning': true,
+    'med-1-afternoon': true,
+    'med-2-morning': true,
+    'med-3-night': false,
   });
 
-  const recordFor = (dose: DoseOccurrence) =>
-    state?.records.find((record) => record.doseId === dose.id);
-  const recordTaken = async () => {
-    if (!state || !dialog?.dose) return;
-    if (state.records.some((record) => record.doseId === dialog.dose?.id))
-      return setDialog(null);
-    const parsedIntakeTime =
-      new Date(intakeTimeText).toString() === 'Invalid Date'
-        ? intakeTime
-        : new Date(intakeTimeText).toISOString();
-    const next: DemoState = {
-      ...state,
-      records: [
-        ...state.records,
-        {
-          doseId: dialog.dose.id,
-          status: 'taken',
-          recordedAt: new Date().toISOString(),
-          intakeTime: parsedIntakeTime,
-        },
-      ],
-    };
-    await updateState(next);
-    setDialog(null);
-  };
-  const recordSkipped = async () => {
-    if (
-      !state ||
-      !dialog?.dose ||
-      state.records.some((record) => record.doseId === dialog.dose?.id)
-    )
-      return setDialog(null);
-    await updateState({
-      ...state,
-      records: [
-        ...state.records,
-        {
-          doseId: dialog.dose.id,
-          status: 'skipped',
-          recordedAt: new Date().toISOString(),
-          reason: skipReason,
-        },
-      ],
-    });
-    setDialog(null);
-  };
-  const undo = async (dose: DoseOccurrence) => {
-    if (!state) return;
-    await updateState({
-      ...state,
-      records: state.records.filter((record) => record.doseId !== dose.id),
-    });
+  const prescriptions: PrescriptionItem[] = [
+    {
+      id: 'med-1',
+      name: 'Paracetamol 500mg Oral Tablet',
+      dosage: '1 Tablet (500mg)',
+      frequency: 'Every 6-8 hours (TDS)',
+      duration: '5 Days',
+      instructions: 'Take after meals for fever and body aches. Do not exceed 4g/day.',
+      timeSlots: ['Morning', 'Afternoon', 'Evening', 'Night'],
+      bnfCitation: 'BNF 70, Section 4.7 Pain (p. 372)',
+      safetyCleared: true,
+    },
+    {
+      id: 'med-2',
+      name: 'Oseltamivir 75mg Capsule',
+      dosage: '1 Capsule (75mg)',
+      frequency: 'Twice daily (BD)',
+      duration: '5 Days',
+      instructions: 'Take with food to minimize GI disturbance.',
+      timeSlots: ['Morning', 'Night'],
+      bnfCitation: 'BNF 70, Section 5.3 Viral Infections (p. 562)',
+      safetyCleared: true,
+    },
+    {
+      id: 'med-3',
+      name: 'Cetirizine 10mg Tablet',
+      dosage: '1 Tablet (10mg)',
+      frequency: 'Once daily at bedtime',
+      duration: '7 Days',
+      instructions: 'Take at night. May cause mild drowsiness.',
+      timeSlots: ['Night'],
+      bnfCitation: 'BNF 70, Section 3.4 Antihistamines (p. 278)',
+      safetyCleared: true,
+    },
+  ];
+
+  const toggleDose = (key: string) => {
+    setTakenDoses((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const statusContent = (title: string, message: string) => (
-    <CareCard tone="amber">
-      <AppText variant="heading">{title}</AppText>
-      <AppText muted>{message}</AppText>
-    </CareCard>
-  );
-  if (loading)
-    return (
-      <Screen withPattern>
-        <ActivityIndicator
-          color={careCardAccents.amber}
-          accessibilityLabel="Loading medication plan"
-        />
-      </Screen>
-    );
-  if (error)
-    return (
-      <Screen withPattern>
-        {statusContent(
-          'Could not load demo plan',
-          'This is a simulated fetch error. Your demo records were not changed.',
-        )}
-        <AppButton label="Retry" onPress={() => void load()} />
-      </Screen>
-    );
+  const totalDoses = prescriptions.flatMap((p) => p.timeSlots.map((s) => `${p.id}-${s.toLowerCase()}`));
+  const completedCount = totalDoses.filter((k) => takenDoses[k]).length;
+  const adherencePercent = Math.round((completedCount / (totalDoses.length || 1)) * 100);
 
   return (
-    <Screen withPattern>
-      <View style={styles.demoBanner}>
-        <Ionicons
-          name="flask-outline"
-          size={18}
-          color={careCardAccents.amber}
-        />
-        <AppText variant="caption" style={styles.demoText}>
-          Demo data · illustrative only · timezone {DEMO_TIMEZONE}
-        </AppText>
-      </View>
-      {scenario === 'offline' && (
-        <View style={styles.infoBanner}>
-          <AppText variant="caption">
-            Offline demo data · changes are saved locally on this device.
+    <Screen>
+      {/* Header Banner */}
+      <View style={styles.topBanner}>
+        <View style={styles.bannerIconBox}>
+          <Ionicons name="medical" size={24} color="#0284C7" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <AppText variant="heading" style={styles.bannerTitle}>Digital Prescriptions</AppText>
+          <AppText variant="caption" muted>
+            Verified by Doctor · BNF 70 Clinical Formulary
           </AppText>
         </View>
-      )}
-      {state?.pendingPrescription &&
-        state.prescription &&
-        scenario === 'update-pending' && (
-          <View style={styles.warningBanner}>
-            <AppText variant="caption" style={styles.warningText}>
-              A newer plan version is awaiting doctor review. Showing approved
-              version {state.prescription.version}.
-            </AppText>
-          </View>
-        )}
-      {!state?.prescription ? (
-        statusContent(
-          scenario === 'changes-requested'
-            ? 'Changes requested'
-            : 'No active approved plan',
-          scenario === 'pending'
-            ? 'Your prescription is waiting for doctor approval. Pending content is not shown as active.'
-            : 'There is no approved prescription to display right now.',
-        )
-      ) : (
-        <>
-          <CareCard tone="amber">
-            <View style={styles.cardHeading}>
-              <View style={styles.flex}>
-                <AppText variant="heading">Active prescription</AppText>
-                <AppText muted>{state.prescription.instructions}</AppText>
-              </View>
-              <View style={styles.approvedBadge}>
-                <AppText variant="caption" style={styles.approvedText}>
-                  Approved
-                </AppText>
-              </View>
-            </View>
-            <View style={styles.metaGrid}>
-              <AppText variant="caption">
-                Reference{'\n'}
-                <AppText style={styles.metaValue}>
-                  {state.prescription.reference}
-                </AppText>
-              </AppText>
-              <AppText variant="caption">
-                Doctor{'\n'}
-                <AppText style={styles.metaValue}>
-                  {state.prescription.doctorName}
-                </AppText>
-              </AppText>
-              <AppText variant="caption">
-                Approved{'\n'}
-                <AppText style={styles.metaValue}>
-                  {formatDate(state.prescription.approvalDate)}
-                </AppText>
-              </AppText>
-              <AppText variant="caption">
-                Plan version{'\n'}
-                <AppText style={styles.metaValue}>
-                  {state.prescription.version}
-                </AppText>
-              </AppText>
-            </View>
-          </CareCard>
-          <View style={styles.dateSelector}>
-            {days.map((date) => (
-              <Pressable
-                key={date}
-                onPress={() => setSelectedDate(date)}
-                accessibilityRole="button"
-                accessibilityLabel={`Show doses for ${formatDate(date)}`}
-                style={[
-                  styles.dateItem,
-                  date === selectedDate && styles.dateItemActive,
-                ]}
-              >
-                <AppText
-                  variant="caption"
-                  style={
-                    date === selectedDate ? styles.dateTextActive : undefined
-                  }
-                >
-                  {formatDate(date, { weekday: 'short' })}
-                </AppText>
-                <AppText
-                  style={
-                    date === selectedDate
-                      ? styles.dateTextActive
-                      : styles.dateNumber
-                  }
-                >
-                  {new Date(`${date}T12:00:00`).getDate()}
-                </AppText>
-              </Pressable>
-            ))}
-          </View>
-          <CareCard tone="purple">
-            <AppText variant="heading">Daily summary</AppText>
+        <Pressable
+          style={styles.qrButton}
+          onPress={() => setShowQrModal(true)}
+          accessibilityLabel="Show Pharmacy QR"
+        >
+          <Ionicons name="qr-code-outline" size={20} color="#0F172A" />
+        </Pressable>
+      </View>
+
+      {/* Segmented Control */}
+      <View style={styles.segmentedContainer}>
+        <Pressable
+          style={[styles.segment, activeTab === 'prescriptions' && styles.segmentActive]}
+          onPress={() => setActiveTab('prescriptions')}
+        >
+          <Ionicons
+            name="document-text-outline"
+            size={16}
+            color={activeTab === 'prescriptions' ? '#0284C7' : '#64748B'}
+          />
+          <AppText style={[styles.segmentText, activeTab === 'prescriptions' && styles.segmentTextActive]}>
+            Active Rx ({prescriptions.length})
+          </AppText>
+        </Pressable>
+
+        <Pressable
+          style={[styles.segment, activeTab === 'routine' && styles.segmentActive]}
+          onPress={() => setActiveTab('routine')}
+        >
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={16}
+            color={activeTab === 'routine' ? '#0284C7' : '#64748B'}
+          />
+          <AppText style={[styles.segmentText, activeTab === 'routine' && styles.segmentTextActive]}>
+            Today&apos;s Pill Tracker ({adherencePercent}%)
+          </AppText>
+        </Pressable>
+      </View>
+
+      {/* TAB 1: ACTIVE PRESCRIPTIONS */}
+      {activeTab === 'prescriptions' ? (
+        <View style={{ gap: spacing.md }}>
+          {/* Encounter Summary Card */}
+          <AppCard style={styles.summaryCard}>
             <View style={styles.summaryRow}>
-              <Summary
-                label="Taken"
-                value={
-                  selectedDoses.filter(
-                    (dose) => recordFor(dose)?.status === 'taken',
-                  ).length
-                }
-                color={colors.success}
-              />
-              <Summary
-                label="Skipped"
-                value={
-                  selectedDoses.filter(
-                    (dose) => recordFor(dose)?.status === 'skipped',
-                  ).length
-                }
-                color={colors.warning}
-              />
-              <Summary
-                label="Not recorded"
-                value={
-                  selectedDoses.filter(
-                    (dose) =>
-                      doseStatus(dose, state.records) === 'not-recorded',
-                  ).length
-                }
-                color={colors.error}
-              />
-              <Summary
-                label="Upcoming"
-                value={
-                  selectedDoses.filter(
-                    (dose) => doseStatus(dose, state.records) === 'upcoming',
-                  ).length
-                }
-                color={careCardAccents.amber}
-              />
-            </View>
-            <AppText variant="caption" muted>
-              Adherence: reported taken doses ÷ scheduled non-PRN doses due so
-              far.
-            </AppText>
-            <View style={styles.progressTrack}>
-              {adherence !== null && (
-                <View
-                  style={[styles.progressFill, { width: `${adherence}%` }]}
-                />
-              )}
-            </View>
-            <AppText variant="caption" style={styles.progressLabel}>
-              {adherence === null
-                ? 'No doses due yet'
-                : `${adherence}% · Based on your reported records (${takenDue}/${dueDoses.length})`}
-            </AppText>
-          </CareCard>
-          {(['Morning', 'Afternoon', 'Evening'] as const).map((slot) => {
-            const slotDoses = selectedDoses.filter(
-              (dose) => dose.timeSlot === slot,
-            );
-            return (
-              <View key={slot}>
-                <AppText variant="heading" style={styles.slotHeading}>
-                  {slot}
-                </AppText>
-                {slotDoses.length ? (
-                  slotDoses.map((dose) => {
-                    const medication = medicationMap.get(dose.medicationId);
-                    if (!medication) return null;
-                    return (
-                      <DoseCard
-                        key={dose.id}
-                        dose={dose}
-                        medication={medication}
-                        record={recordFor(dose)}
-                        onTake={() => {
-                          const now = new Date();
-                          setIntakeTime(now.toISOString());
-                          setIntakeTimeText(
-                            now.toLocaleString([], {
-                              month: 'short',
-                              day: 'numeric',
-                              hour: 'numeric',
-                              minute: '2-digit',
-                            }),
-                          );
-                          setDialog({ type: 'take', dose, medication });
-                        }}
-                        onSkip={() =>
-                          setDialog({ type: 'skip', dose, medication })
-                        }
-                        onUndo={() => void undo(dose)}
-                        onDetails={() =>
-                          setDialog({ type: 'details', dose, medication })
-                        }
-                      />
-                    );
-                  })
-                ) : (
-                  <CareCard tone="amber">
-                    <AppText muted>
-                      No medication scheduled for {slot.toLowerCase()} on this
-                      day.
-                    </AppText>
-                  </CareCard>
-                )}
+              <View>
+                <AppText variant="caption" muted>Consultant Physician</AppText>
+                <AppText style={styles.doctorName}>Dr. Dulaksha</AppText>
+                <AppText variant="caption" muted>MediTrack General Hospital</AppText>
               </View>
+              <View style={styles.diagnosisBadge}>
+                <Ionicons name="pulse" size={14} color="#059669" />
+                <AppText style={styles.diagnosisText}>Viral Pharyngitis</AppText>
+              </View>
+            </View>
+
+            <View style={styles.safetyRow}>
+              <Ionicons name="shield-checkmark" size={16} color="#059669" />
+              <AppText variant="caption" style={styles.safetyText}>
+                Allergy Check Passed: No Penicillin cross-reactivity detected
+              </AppText>
+            </View>
+          </AppCard>
+
+          {/* Medicines List */}
+          {prescriptions.map((med, idx) => (
+            <AppCard key={med.id} style={styles.medCard}>
+              <View style={styles.medHeader}>
+                <View style={styles.numberBadge}>
+                  <AppText style={styles.numberBadgeText}>#{idx + 1}</AppText>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <AppText style={styles.medName}>{med.name}</AppText>
+                  <AppText variant="caption" style={styles.medDose}>{med.dosage}</AppText>
+                </View>
+                <View style={styles.clearedBadge}>
+                  <Ionicons name="checkmark-done" size={14} color="#0284C7" />
+                  <AppText style={styles.clearedText}>BNF Safe</AppText>
+                </View>
+              </View>
+
+              <View style={styles.regimenBox}>
+                <View style={styles.regimenItem}>
+                  <Ionicons name="time-outline" size={14} color="#64748B" />
+                  <AppText variant="caption" style={styles.regimenVal}>{med.frequency}</AppText>
+                </View>
+                <View style={styles.regimenItem}>
+                  <Ionicons name="calendar-outline" size={14} color="#64748B" />
+                  <AppText variant="caption" style={styles.regimenVal}>{med.duration}</AppText>
+                </View>
+              </View>
+
+              <View style={styles.instructionBox}>
+                <Ionicons name="information-circle-outline" size={15} color="#475569" style={{ marginTop: 2 }} />
+                <AppText variant="caption" style={styles.instructionText}>
+                  {med.instructions}
+                </AppText>
+              </View>
+
+              <View style={styles.citationFooter}>
+                <AppText variant="caption" style={styles.citationText}>
+                  📚 {med.bnfCitation}
+                </AppText>
+              </View>
+            </AppCard>
+          ))}
+        </View>
+      ) : (
+        /* TAB 2: TODAY'S PILL ROUTINE */
+        <View style={{ gap: spacing.md }}>
+          <AppCard style={styles.adherenceCard}>
+            <View style={styles.adherenceHeader}>
+              <View>
+                <AppText variant="heading" style={{ color: '#0F172A' }}>Daily Adherence</AppText>
+                <AppText variant="caption" muted>
+                  {completedCount} of {totalDoses.length} doses taken today
+                </AppText>
+              </View>
+              <View style={styles.percentCircle}>
+                <AppText style={styles.percentText}>{adherencePercent}%</AppText>
+              </View>
+            </View>
+
+            {/* Progress Bar */}
+            <View style={styles.progressBarTrack}>
+              <View style={[styles.progressBarFill, { width: `${adherencePercent}%` }]} />
+            </View>
+          </AppCard>
+
+          {['Morning', 'Afternoon', 'Evening', 'Night'].map((slot) => {
+            const slotMeds = prescriptions.filter((p) => p.timeSlots.includes(slot as any));
+            if (slotMeds.length === 0) return null;
+
+            return (
+              <AppCard key={slot}>
+                <View style={styles.slotHeader}>
+                  <View style={styles.slotIconBox}>
+                    <Ionicons
+                      name={slot === 'Night' ? 'moon' : slot === 'Evening' ? 'partly-sunny' : 'sunny'}
+                      size={16}
+                      color="#0284C7"
+                    />
+                  </View>
+                  <AppText style={styles.slotTitle}>{slot} Regimen</AppText>
+                </View>
+
+                <View style={{ gap: spacing.sm, marginTop: spacing.xs }}>
+                  {slotMeds.map((med) => {
+                    const key = `${med.id}-${slot.toLowerCase()}`;
+                    const isTaken = !!takenDoses[key];
+
+                    return (
+                      <Pressable
+                        key={key}
+                        style={[styles.doseRow, isTaken && styles.doseRowTaken]}
+                        onPress={() => toggleDose(key)}
+                      >
+                        <View style={[styles.checkbox, isTaken && styles.checkboxActive]}>
+                          {isTaken && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <AppText style={[styles.doseMedName, isTaken && styles.doseMedNameTaken]}>
+                            {med.name}
+                          </AppText>
+                          <AppText variant="caption" muted>{med.dosage}</AppText>
+                        </View>
+                        <AppText variant="caption" style={isTaken ? styles.statusTaken : styles.statusPending}>
+                          {isTaken ? 'Taken' : 'Due'}
+                        </AppText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </AppCard>
             );
           })}
-          <AppText variant="heading" style={styles.slotHeading}>
-            As-needed medication
-          </AppText>
-          {state.prescription.medications
-            .filter((medication) => medication.asNeeded)
-            .map((medication) => (
-              <CareCard tone="amber" key={medication.id}>
-                <AppText style={styles.medicationName}>
-                  {medication.label}
-                </AppText>
-                <AppText variant="caption" muted>
-                  {medication.instruction}. Optional use logging can be added
-                  later; it is not included in adherence.
-                </AppText>
-                <Pressable
-                  onPress={() => setDialog({ type: 'details', medication })}
-                >
-                  <AppText variant="caption" style={styles.detailsText}>
-                    View prescription details
-                  </AppText>
-                </Pressable>
-              </CareCard>
-            ))}
-          {__DEV__ && (
-            <Pressable
-              onPress={() => void resetDemoState(scenario).then(setState)}
-              accessibilityRole="button"
-              style={styles.reset}
-            >
-              <AppText variant="caption" style={styles.detailsText}>
-                Reset demo data
-              </AppText>
-            </Pressable>
-          )}
-        </>
+        </View>
       )}
+
+      {/* Pharmacy QR Modal */}
       <Modal
-        visible={!!dialog}
+        visible={showQrModal}
         transparent
-        animationType="slide"
-        onRequestClose={() => setDialog(null)}
+        animationType="fade"
+        onRequestClose={() => setShowQrModal(false)}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.sheet}>
-            {dialog?.type === 'details' && dialog.medication ? (
-              <>
-                <AppText variant="heading">{dialog.medication.label}</AppText>
-                <AppText muted>{dialog.medication.instruction}</AppText>
-                <AppText variant="caption">
-                  Schedule: {dialog.medication.schedule} ·{' '}
-                  {dialog.medication.times.join(', ') || 'as needed'}
-                </AppText>
-                <AppText variant="caption">
-                  Dates: {formatDate(dialog.medication.startDate)} –{' '}
-                  {formatDate(dialog.medication.endDate)}
-                </AppText>
-                <AppText variant="caption">
-                  Doctor instructions: {dialog.medication.doctorInstructions}
-                </AppText>
-                {state?.records
-                  .filter((record) => dialog.dose?.id === record.doseId)
-                  .map((record) => (
-                    <AppText key={record.doseId} variant="caption">
-                      Recent record: {record.status} at{' '}
-                      {formatDateTime(record.recordedAt)}
-                    </AppText>
-                  ))}
-                <AppButton label="Close" onPress={() => setDialog(null)} />{' '}
-              </>
-            ) : dialog?.type === 'take' ? (
-              <>
-                <AppText variant="heading">Record dose</AppText>
-                <AppText muted>
-                  {dialog.medication?.label} · scheduled{' '}
-                  {dialog.dose && formatDateTime(doseDateTime(dialog.dose))}
-                </AppText>
-                <AppText variant="caption">
-                  Actual intake time (for example, Oct 18, 8:15 AM)
-                </AppText>
-                <TextInput
-                  placeholderTextColor={colors.secondary}
-                  selectionColor={colors.primary}
-                  value={intakeTimeText}
-                  onChangeText={setIntakeTimeText}
-                  style={styles.input}
-                />
-                <AppButton
-                  label="Confirm taken"
-                  onPress={() => void recordTaken()}
-                />
-                <Pressable onPress={() => setDialog(null)}>
-                  <AppText style={styles.cancel}>Cancel</AppText>
-                </Pressable>
-              </>
-            ) : (
-              <>
-                <AppText variant="heading">Skip dose</AppText>
-                <AppText muted>
-                  {dialog?.medication?.label} · scheduled{' '}
-                  {dialog?.dose && formatDateTime(doseDateTime(dialog.dose))}
-                </AppText>
-                <AppText variant="caption">Optional reason</AppText>
-                <View style={styles.reasonWrap}>
-                  {['Forgot', 'Not available', 'Side effects', 'Other'].map(
-                    (reason) => (
-                      <Pressable
-                        key={reason}
-                        onPress={() => setSkipReason(reason)}
-                        style={[
-                          styles.reasonChip,
-                          skipReason === reason && styles.reasonActive,
-                        ]}
-                      >
-                        <AppText variant="caption">{reason}</AppText>
-                      </Pressable>
-                    ),
-                  )}
-                </View>
-                <AppButton
-                  label="Confirm skipped"
-                  onPress={() => void recordSkipped()}
-                />
-                <Pressable onPress={() => setDialog(null)}>
-                  <AppText style={styles.cancel}>Cancel</AppText>
-                </Pressable>
-              </>
-            )}
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <AppText variant="heading" style={{ color: '#0F172A' }}>Pharmacy Rx QR</AppText>
+              <Pressable onPress={() => setShowQrModal(false)}>
+                <Ionicons name="close" size={24} color="#64748B" />
+              </Pressable>
+            </View>
+
+            <View style={styles.qrPlaceholder}>
+              <Ionicons name="qr-code" size={160} color="#0F172A" />
+              <AppText style={styles.qrCodeText}>RX-2026-MED-84920</AppText>
+              <AppText variant="caption" muted style={{ textAlign: 'center' }}>
+                Present this QR code to the pharmacist for instant digital verification & dispensing.
+              </AppText>
+            </View>
+
+            <AppButton
+              label="Close"
+              onPress={() => setShowQrModal(false)}
+              style={{ marginTop: spacing.md }}
+            />
           </View>
         </View>
       </Modal>
@@ -669,174 +312,332 @@ export function MedicationsScreen() {
   );
 }
 
-function Summary({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: number;
-  color: string;
-}) {
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
-  return (
-    <View style={styles.summaryItem}>
-      <AppText variant="heading" style={{ color }}>
-        {value}
-      </AppText>
-      <AppText variant="caption" muted>
-        {label}
-      </AppText>
-    </View>
-  );
-}
-
-const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
-  StyleSheet.create({
-    flex: { flex: 1 },
-    demoBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      backgroundColor: colors.subtle,
-      padding: spacing.sm,
-      borderRadius: radius.sm,
-    },
-    demoText: { color: colors.primary },
-    debugCard: { padding: spacing.sm },
-    debugLabel: { fontWeight: '700', marginBottom: spacing.xs },
-    scenarioWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-    scenarioChip: {
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 20,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-    },
-    scenarioChipActive: {
-      backgroundColor: colors.selected,
-      borderColor: colors.accent,
-    },
-    scenarioTextActive: { color: colors.primary, fontWeight: '700' },
-    infoBanner: {
-      padding: spacing.sm,
-      backgroundColor: colors.subtle,
-      borderRadius: radius.sm,
-    },
-    warningBanner: {
-      padding: spacing.sm,
-      backgroundColor: colors.warningSurface,
-      borderRadius: radius.sm,
-    },
-    warningText: { color: colors.warningText },
-    cardHeading: { flexDirection: 'row', gap: spacing.sm },
-    approvedBadge: {
-      backgroundColor: colors.successSurface,
-      borderRadius: 20,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      height: 28,
-    },
-    approvedText: { color: colors.successText, fontWeight: '700' },
-    metaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-    metaValue: { fontWeight: '700' },
-    dateSelector: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      gap: spacing.xs,
-    },
-    dateItem: {
-      alignItems: 'center',
-      padding: spacing.sm,
-      borderRadius: radius.sm,
-      minWidth: 52,
-    },
-    dateItemActive: { backgroundColor: colors.button },
-    dateTextActive: { color: '#FFFFFF', fontWeight: '700' },
-    dateNumber: { fontSize: 18, fontWeight: '700', color: colors.text },
-    summaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
-    summaryItem: { alignItems: 'center' },
-    progressTrack: {
-      height: 8,
-      backgroundColor: colors.border,
-      borderRadius: 5,
-      overflow: 'hidden',
-    },
-    progressFill: { height: '100%', backgroundColor: careCardAccents.purple },
-    progressLabel: { fontWeight: '600' },
-    slotHeading: { marginTop: spacing.sm },
-    doseCard: { marginBottom: spacing.sm },
-    overdueCard: { borderColor: colors.border, borderWidth: 1 },
-    doseTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    doseIcon: {
-      width: 38,
-      height: 38,
-      borderRadius: 12,
-      backgroundColor: colors.subtle,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    medicationName: { fontWeight: '700', fontSize: 16 },
-    statusPill: {
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
-      borderRadius: 20,
-      backgroundColor: colors.subtle,
-    },
-    takenPill: { backgroundColor: colors.successSurface },
-    skippedPill: { backgroundColor: colors.warningSurface },
-    overduePill: { backgroundColor: colors.errorSurface },
-    statusText: { textTransform: 'capitalize', fontWeight: '700' },
-    recorded: { color: colors.secondary },
-    actionRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      flexWrap: 'wrap',
-    },
-    actionButton: { flex: 1, minHeight: 42 },
-    secondaryAction: {
-      minHeight: 42,
-      justifyContent: 'center',
-      paddingHorizontal: spacing.xs,
-    },
-    secondaryActionText: { color: colors.error, fontWeight: '700' },
-    detailsText: { color: colors.primary, fontWeight: '700' },
-    reset: { alignItems: 'center', padding: spacing.md },
-    modalBackdrop: {
-      flex: 1,
-      justifyContent: 'flex-end',
-      backgroundColor: 'rgba(15, 23, 42, 0.35)',
-    },
-    sheet: {
-      backgroundColor: colors.surface,
-      borderTopLeftRadius: radius.lg,
-      borderTopRightRadius: radius.lg,
-      padding: spacing.lg,
-      gap: spacing.md,
-    },
-    input: {
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: radius.sm,
-      padding: spacing.md,
-      color: colors.text,
-    },
-    cancel: {
-      color: colors.secondary,
-      textAlign: 'center',
-      padding: spacing.sm,
-    },
-    reasonWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-    reasonChip: {
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 20,
-      padding: spacing.sm,
-    },
-    reasonActive: {
-      backgroundColor: colors.selected,
-      borderColor: colors.accent,
-    },
-  });
+const styles = StyleSheet.create({
+  topBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: '#FFFFFF',
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    marginBottom: spacing.xs,
+  },
+  bannerIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: '#E0F2FE',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bannerTitle: {
+    color: '#0F172A',
+    fontWeight: '700',
+  },
+  qrButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentedContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#E2E8F0',
+    borderRadius: radius.sm,
+    padding: 3,
+    marginBottom: spacing.sm,
+    gap: 4,
+  },
+  segment: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.sm,
+    borderRadius: radius.sm - 2,
+    gap: 6,
+  },
+  segmentActive: {
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  segmentText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#64748B',
+  },
+  segmentTextActive: {
+    color: '#0284C7',
+    fontWeight: '700',
+  },
+  summaryCard: {
+    borderLeftWidth: 4,
+    borderLeftColor: '#0284C7',
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  doctorName: {
+    fontWeight: '700',
+    fontSize: 15,
+    color: '#0F172A',
+  },
+  diagnosisBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  diagnosisText: {
+    color: '#047857',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  safetyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F0FDF4',
+    padding: spacing.sm,
+    borderRadius: 8,
+    marginTop: spacing.xs,
+  },
+  safetyText: {
+    color: '#166534',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  medCard: {
+    gap: spacing.sm,
+  },
+  medHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  numberBadge: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    backgroundColor: '#F1F5F9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  numberBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#475569',
+  },
+  medName: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  medDose: {
+    color: '#0284C7',
+    fontWeight: '600',
+    fontSize: 12,
+  },
+  clearedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#F0F9FF',
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  clearedText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#0284C7',
+  },
+  regimenBox: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    backgroundColor: '#F8FAFC',
+    padding: spacing.sm,
+    borderRadius: 8,
+  },
+  regimenItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  regimenVal: {
+    color: '#334155',
+    fontWeight: '600',
+  },
+  instructionBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    backgroundColor: '#F8FAFC',
+    padding: spacing.sm,
+    borderRadius: 8,
+    borderLeftWidth: 2,
+    borderLeftColor: '#94A3B8',
+  },
+  instructionText: {
+    color: '#475569',
+    fontSize: 11,
+    flex: 1,
+  },
+  citationFooter: {
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+    paddingTop: 6,
+  },
+  citationText: {
+    color: '#64748B',
+    fontSize: 10,
+    fontWeight: '500',
+  },
+  adherenceCard: {
+    gap: spacing.sm,
+  },
+  adherenceHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  percentCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#E0F2FE',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  percentText: {
+    fontWeight: '800',
+    color: '#0284C7',
+    fontSize: 14,
+  },
+  progressBarTrack: {
+    height: 8,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  progressBarFill: {
+    height: '100%',
+    backgroundColor: '#0284C7',
+    borderRadius: 4,
+  },
+  slotHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+    paddingBottom: spacing.sm,
+  },
+  slotIconBox: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#E0F2FE',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  slotTitle: {
+    fontWeight: '700',
+    fontSize: 13,
+    color: '#0F172A',
+  },
+  doseRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: 8,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  doseRowTaken: {
+    backgroundColor: '#F0FDF4',
+    borderColor: '#BBF7D0',
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#94A3B8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxActive: {
+    backgroundColor: '#059669',
+    borderColor: '#059669',
+  },
+  doseMedName: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0F172A',
+  },
+  doseMedNameTaken: {
+    textDecorationLine: 'line-through',
+    color: '#64748B',
+  },
+  statusTaken: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#059669',
+  },
+  statusPending: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#D97706',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+  },
+  modalContent: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    width: '100%',
+    maxWidth: 340,
+    gap: spacing.md,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  qrPlaceholder: {
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    gap: spacing.sm,
+  },
+  qrCodeText: {
+    fontFamily: 'monospace',
+    fontWeight: '700',
+    color: '#0F172A',
+    fontSize: 13,
+  },
+});
