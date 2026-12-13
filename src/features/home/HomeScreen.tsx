@@ -367,7 +367,7 @@ export function HomeScreen() {
             </View>
           </View>
           <AppText variant="caption" muted style={{ fontWeight: '600' }}>
-            ID: PAT-2026-088
+            {session?.user?.id ? `Patient ID: ${session.user.id}` : ''}
           </AppText>
         </View>
 
@@ -382,12 +382,12 @@ export function HomeScreen() {
               {username}
             </AppText>
             <View style={styles.metaRow}>
-              <AppText variant="caption" muted>Age: 24 Yrs</AppText>
+              <AppText variant="caption" muted>Age: Not recorded</AppText>
               <AppText variant="caption" muted> • </AppText>
-              <AppText variant="caption" muted>Gender: Female</AppText>
+              <AppText variant="caption" muted>Gender: Not recorded</AppText>
               <AppText variant="caption" muted> • </AppText>
               <AppText variant="caption" style={styles.bloodText}>
-                Blood: <AppText variant="caption" style={styles.bloodValue}>O+</AppText>
+                Blood: Not recorded
               </AppText>
             </View>
           </View>
@@ -399,30 +399,13 @@ export function HomeScreen() {
             <View style={styles.allergyTitleRow}>
               <Ionicons name="warning-outline" size={15} color="#E11D48" />
               <AppText variant="caption" style={styles.allergyTitle}>
-                DOCUMENTED DRUG ALLERGIES
-              </AppText>
-            </View>
-            <View style={styles.activeAlertBadge}>
-              <AppText variant="caption" style={styles.activeAlertText}>
-                Active Alert
+                DRUG ALLERGIES
               </AppText>
             </View>
           </View>
-          <View style={styles.allergyChipsRow}>
-            <View style={styles.allergyChip}>
-              <AppText variant="caption" style={styles.allergyChipText}>
-                Penicillin
-              </AppText>
-            </View>
-            <View style={styles.allergyChip}>
-              <AppText variant="caption" style={styles.allergyChipText}>
-                Aspirin
-              </AppText>
-            </View>
-            <AppText variant="caption" muted style={styles.allergyNote}>
-              Strictly cross-screened
-            </AppText>
-          </View>
+          <AppText variant="caption" style={styles.allergyTitle}>
+            Not recorded in this app. Tell your doctor about any allergies.
+          </AppText>
         </View>
 
         {/* Emergency Contact */}
@@ -431,7 +414,7 @@ export function HomeScreen() {
           <AppText variant="caption" muted style={{ flex: 1 }}>
             Emergency Contact:{' '}
             <AppText variant="caption" style={{ fontWeight: '700', color: '#0F172A' }}>
-              +94 77 123 4567
+              Not recorded
             </AppText>
           </AppText>
           <Pressable onPress={() => Linking.openURL('tel:1990')}>
