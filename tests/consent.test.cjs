@@ -387,6 +387,7 @@ test('root navigation gates auth and patient deep links and preserves onboarding
   Stack.Screen = 'route';
   const { default: Root } = compile('src/app/_layout.tsx', {
     ...ui,
+    '@/components/ui/AppMessage': { MessageHost: 'messages' },
     'react-native': { ActivityIndicator: 'loading' },
     'expo-router': { Stack },
     'expo-status-bar': { StatusBar: 'status' },

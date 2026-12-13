@@ -7,11 +7,12 @@ import {
   Modal,
   ActivityIndicator,
   Linking,
-  Alert,
 } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { showMessage } from '@/components/ui/AppMessage';
 import { Screen } from '@/components/ui/Screen';
+import { bookingMessage } from '@/features/channel-doctor/booking';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
@@ -225,6 +226,7 @@ export function HomeScreen() {
       if (data) {
         setQueueData(data);
       }
+      return data;
     } catch (e) {
       console.warn('Queue fetch failed:', e);
     } finally {
@@ -316,17 +318,23 @@ export function HomeScreen() {
         }),
       });
 
-      if (res?.appointment) {
+      if (!res?.appointment)
+        throw new Error('The server did not confirm your appointment. Check your queue before trying again.');
+      if (res.appointment) {
         setBookingModalVisible(false);
-        await fetchLiveQueue();
-        Alert.alert(
-          'Queue Token Confirmed! 🎉',
-          `Your queue token is ${res.appointment.token_label}.\n\nDoctor: ${res.appointment.doctor_name}\nTime: ${res.appointment.session_start_time || '09:00 AM'}\nEstimated Wait: ${res.appointment.estimated_wait_minutes || 0} mins`,
-          [{ text: 'View Queue Pass', onPress: () => setPassModalVisible(true) }]
+        const queue = await fetchLiveQueue();
+        const { title, body } = bookingMessage(res);
+        // The pass shows one appointment, which may not be the one just booked.
+        showMessage(
+          title,
+          body,
+          queue?.appointment?.id === res.appointment.id
+            ? { text: 'View Queue Pass', onPress: () => setPassModalVisible(true) }
+            : undefined
         );
       }
     } catch (err: any) {
-      Alert.alert('Booking Notice', err?.message || 'Could not complete booking. Please try again.');
+      showMessage('Booking not completed', err?.message || 'Could not complete booking. Please try again.');
     } finally {
       setBookingSubmitting(false);
     }

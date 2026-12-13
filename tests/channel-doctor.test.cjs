@@ -38,6 +38,27 @@ test('booking dates use local calendar days and reject invalid or past dates', (
   for (const value of ['2026-10-20', '2026-10-21', '2028-02-29'])
     assert.equal(dates.isBookableDate(value, today), true, value);
 });
+test('booking message separates a new token from an existing booking', () => {
+  const appointment = {
+    token_label: '#03',
+    doctor_name: 'Dr. Test',
+    appointment_date: '2026-10-20',
+    estimated_time: '09:20 AM',
+  };
+  const booked = dates.bookingMessage({
+    appointment: {
+      ...appointment,
+      session_start_time: '09:00 AM',
+      estimated_wait_minutes: 20,
+    },
+  });
+  assert.match(booked.title, /Confirmed/);
+  assert.match(booked.body, /#03[^]*2026-10-20[^]*09:00 AM[^]*20 mins/);
+  const existing = dates.bookingMessage({ already_booked: true, appointment });
+  assert.equal(existing.title, 'You already have a booking');
+  assert.match(existing.body, /No new token[^]*#03[^]*09:20 AM/);
+  assert.doesNotMatch(existing.body, /0 mins/);
+});
 test('changing dates discards stale availability and blocks invalid booking and repeated submits', async () => {
   let cursor = 0;
   const states = [];
@@ -84,12 +105,12 @@ test('changing dates discards stale availability and blocks invalid booking and 
       TextInput: 'TextInput',
       Modal: 'Modal',
       ActivityIndicator: 'Spinner',
-      Alert: { alert() {} },
       StyleSheet: { create: (s) => s },
     },
     'expo-router': { useFocusEffect: (fn) => effects.push(fn) },
     './booking': dates,
     '@expo/vector-icons/Ionicons': 'Icon',
+    '@/components/ui/AppMessage': { showMessage() {} },
     '@/components/ui/Screen': { Screen: 'Screen' },
     '@/components/ui/AppText': { AppText: 'Text' },
     '@/components/ui/CareCard': 'Card',

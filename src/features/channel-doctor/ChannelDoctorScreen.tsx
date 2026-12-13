@@ -6,12 +6,12 @@ import {
   TextInput,
   Modal,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 
 import { useFocusEffect } from 'expo-router';
-import { localDate, isBookableDate } from './booking';
+import { bookingMessage, localDate, isBookableDate } from './booking';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { showMessage } from '@/components/ui/AppMessage';
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
 import CareCard from '@/components/ui/CareCard';
@@ -101,7 +101,9 @@ export function ChannelDoctorScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [loadingDoctors, setLoadingDoctors] = useState(false);
 
-  const fetchLiveQueue = useCallback(async () => {
+  const fetchLiveQueue = useCallback(async (): Promise<
+    QueueStatus | undefined
+  > => {
     const request = ++queueRequest.current;
     if (!username) {
       setLoadingQueue(false);
@@ -117,6 +119,7 @@ export function ChannelDoctorScreen() {
       setQueueData(data);
       setQueueUnavailable(false);
       setQueueError('');
+      return data;
     } catch (error) {
       if (request !== queueRequest.current) return;
       const missing = (error as { status?: number })?.status === 404;
@@ -287,21 +290,23 @@ export function ChannelDoctorScreen() {
         );
       if (res.appointment) {
         setBookingModalVisible(false);
-        await fetchLiveQueue();
-        Alert.alert(
-          'Queue Token Confirmed! 🎉',
-          `Your queue token is ${res.appointment.token_label}.\n\nDoctor: ${res.appointment.doctor_name}\nTime: ${res.appointment.session_start_time || 'Not provided'}\nEstimated Wait: ${res.appointment.estimated_wait_minutes || 0} mins`,
-          [
-            {
-              text: 'View Queue Pass',
-              onPress: () => setPassModalVisible(true),
-            },
-          ],
+        const queue = await fetchLiveQueue();
+        const { title, body } = bookingMessage(res);
+        // The pass shows one appointment, which may not be the one just booked.
+        showMessage(
+          title,
+          body,
+          queue?.appointment?.id === res.appointment.id
+            ? {
+                text: 'View Queue Pass',
+                onPress: () => setPassModalVisible(true),
+              }
+            : undefined,
         );
       }
     } catch (err: any) {
-      Alert.alert(
-        'Booking Notice',
+      showMessage(
+        'Booking not completed',
         err?.message || 'Could not complete booking. Please try again.',
       );
     } finally {

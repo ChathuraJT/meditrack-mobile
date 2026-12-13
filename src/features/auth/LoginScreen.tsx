@@ -1,5 +1,6 @@
 import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
+import { showMessage } from '@/components/ui/AppMessage';
 import { AppText } from '@/components/ui/AppText';
 import { apiFetch } from '@/lib/api';
 import { radius, spacing, useThemeColors } from '@/theme/tokens';
@@ -8,7 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useColorScheme } from '@/theme/ThemeProvider';
 import { useAuth } from './AuthProvider';
 import {
@@ -114,10 +115,9 @@ export function LoginScreen() {
   }
 
   function handleSocialLogin(provider: 'Google' | 'Facebook') {
-    Alert.alert(
+    showMessage(
       `${provider} Sign-In`,
       `${provider} authentication will be supported in an upcoming update.`,
-      [{ text: 'OK' }],
     );
   }
 

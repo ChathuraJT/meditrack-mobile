@@ -1,4 +1,5 @@
 import { AppButton } from '@/components/ui/AppButton';
+import { MessageHost } from '@/components/ui/AppMessage';
 import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
@@ -107,6 +108,7 @@ function ThemedRoot() {
           <ConsentProvider>
             <Routes />
           </ConsentProvider>
+          <MessageHost />
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
