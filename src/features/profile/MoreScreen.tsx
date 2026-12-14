@@ -1,144 +1,117 @@
-import { AppButton } from '@/components/ui/AppButton';
-import { AppCard } from '@/components/ui/AppCard';
-import { AppText } from '@/components/ui/AppText';
-import { Screen } from '@/components/ui/Screen';
-import { useAuth } from '@/features/auth/AuthProvider';
-import { SignOutButton } from '@/features/auth/SignOutButton';
-import { FamilyTreeCard } from './FamilyTreeCard';
-import { View, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { Avatar } from '@/components/AppHeader';
+import { AppSwitch } from '@/components/ui/AppSwitch';
+import { AppText } from '@/components/ui/AppText';
+import { Badge } from '@/components/ui/Badge';
+import { IconCircle } from '@/components/ui/CardHeader';
+import { ListGroup, ListRow } from '@/components/ui/ListGroup';
+import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { SignOutButton } from '@/features/auth/SignOutButton';
 import { useAppearance } from '@/theme/ThemeProvider';
-import { spacing, radius } from '@/theme/tokens';
+import { useThemeColors } from '@/theme/tokens';
+import { FamilyTreeCard } from './FamilyTreeCard';
+
+const links = [
+  {
+    title: 'Terms & consent',
+    subtitle: 'What you agreed to, and your choices',
+    icon: 'document-text-outline',
+    area: 'medications',
+    href: '/consent-settings',
+  },
+  {
+    title: 'Location & privacy',
+    subtitle: 'Tracking, saved locations and uploads',
+    icon: 'navigate-outline',
+    area: 'exposure',
+    href: '/tracking',
+  },
+  {
+    title: 'Nearby BLE devices',
+    subtitle: 'Scan for Bluetooth devices around you',
+    icon: 'bluetooth-outline',
+    area: 'exposure',
+    href: '/nearby-devices',
+  },
+] as const;
 
 export function MoreScreen() {
+  const colors = useThemeColors();
   const appearance = useAppearance();
   const { session } = useAuth();
+  const username = session?.user.username ?? '';
 
   return (
     <Screen>
-      {/* Top Profile Header */}
-      <View style={styles.profileHeader}>
-        <View style={styles.avatarCircle}>
-          <Ionicons name="person" size={28} color="#0284C7" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <AppText variant="heading" style={{ color: '#0F172A' }}>
-            {session?.user.username || 'Patient Profile'}
-          </AppText>
-          <AppText variant="caption" muted>
-            {session?.user.email || 'MediTrack Verified Account'}
-          </AppText>
-        </View>
-        <View style={styles.roleBadge}>
-          <AppText style={styles.roleBadgeText}>
-            {session?.user.role?.toUpperCase() || 'PATIENT'}
-          </AppText>
-        </View>
-      </View>
+      <ScreenHeader title="More" subtitle="Your profile and settings" />
 
-      {/* 1. FAMILY TREE & GENETICS CARD */}
-      <FamilyTreeCard />
-
-      {/* 2. ACCOUNT & SECURITY CARD */}
-      <AppCard>
-        <AppText variant="heading" style={{ fontSize: 16, color: '#0F172A' }}>
-          Account Details
-        </AppText>
-        <View style={styles.detailRow}>
-          <AppText variant="caption" muted>User ID</AppText>
-          <AppText variant="caption" style={styles.detailVal}>#{session?.user.id || '12'}</AppText>
-        </View>
-        <View style={styles.detailRow}>
-          <AppText variant="caption" muted>Username</AppText>
-          <AppText variant="caption" style={styles.detailVal}>{session?.user.username}</AppText>
-        </View>
-        <View style={styles.detailRow}>
-          <AppText variant="caption" muted>Healthcare System</AppText>
-          <AppText variant="caption" style={styles.detailVal}>MediTrack Cloud EHR</AppText>
-        </View>
-      </AppCard>
-
-      {/* 3. PRIVACY, APPEARANCE & TRACKING */}
-      <AppCard>
-        <AppText variant="heading">Privacy & consent</AppText>
-        <AppButton
-          label="Terms & consent settings"
-          onPress={() => router.push('/consent-settings')}
+      <ListGroup>
+        <ListRow
+          left={<Avatar name={username} size={48} />}
+          title={username}
+          subtitle={session?.user.email}
+          right={
+            <Badge label={session?.user.role ?? 'patient'} tone="success" />
+          }
         />
-      </AppCard>
-      <AppCard>
-        <AppText variant="heading">Appearance</AppText>
-        <AppText muted>
-          Current mode: {appearance.mode}. Your choice is saved on this device.
-        </AppText>
-        <AppButton
-          label={`Switch to ${appearance.mode === 'dark' ? 'light' : 'dark'} mode`}
-          disabled={!appearance.ready}
-          loading={appearance.saving}
-          onPress={() => void appearance.toggle()}
+      </ListGroup>
+
+      <ListGroup title="Settings">
+        <ListRow
+          left={<IconCircle icon="moon-outline" area="doctor" />}
+          title="Dark mode"
+          subtitle="Your choice is saved on this device"
+          right={
+            <AppSwitch
+              accessibilityLabel="Dark mode"
+              value={appearance.mode === 'dark'}
+              disabled={!appearance.ready || appearance.saving}
+              onValueChange={() => void appearance.toggle()}
+            />
+          }
         />
         {appearance.error && (
-          <AppText accessibilityRole="alert">{appearance.error}</AppText>
+          <AppText accessibilityRole="alert" style={{ color: colors.error }}>
+            {appearance.error}
+          </AppText>
         )}
-      </AppCard>
-      <AppButton
-        label="Location & privacy"
-        onPress={() => router.push('/tracking')}
-      />
-      <AppButton
-        label="Nearby BLE devices"
-        onPress={() => router.push('/nearby-devices')}
-      />
+        {links.map(({ title, subtitle, icon, area, href }) => (
+          <ListRow
+            key={href}
+            left={<IconCircle icon={icon} area={area} />}
+            title={title}
+            subtitle={subtitle}
+            right={
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color={colors.secondary}
+                accessible={false}
+              />
+            }
+            onPress={() => router.push(href)}
+          />
+        ))}
+      </ListGroup>
 
-      {/* Sign Out Button */}
+      <FamilyTreeCard />
+
+      <ListGroup title="Account details">
+        <ListRow
+          title="User ID"
+          right={<AppText muted>#{session?.user.id}</AppText>}
+        />
+        <ListRow title="Username" right={<AppText muted>{username}</AppText>} />
+        <ListRow
+          title="Healthcare system"
+          right={<AppText muted>MediTrack Cloud EHR</AppText>}
+        />
+      </ListGroup>
+
       <SignOutButton />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  profileHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: '#FFFFFF',
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: spacing.xs,
-  },
-  avatarCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#E0F2FE',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  roleBadge: {
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-  },
-  roleBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#047857',
-  },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-  },
-  detailVal: {
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-});

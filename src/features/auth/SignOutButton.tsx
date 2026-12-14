@@ -12,6 +12,7 @@ export function SignOutButton({ disabled = false }: { disabled?: boolean }) {
       <Feedback message={message} />
       <AppButton
         label="Sign out"
+        variant="tonal"
         disabled={disabled}
         loading={busy}
         onPress={() =>
