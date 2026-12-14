@@ -14,6 +14,7 @@ import { showMessage } from '@/components/ui/AppMessage';
 import { Screen } from '@/components/ui/Screen';
 import { bookingMessage, localDate } from '@/features/channel-doctor/booking';
 import { AppText } from '@/components/ui/AppText';
+import { DemoNotice } from '@/components/ui/DemoNotice';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -59,43 +60,6 @@ interface QueueStatus {
     estimated_time: string;
   };
 }
-
-const DEFAULT_DOCTORS: Doctor[] = [
-  {
-    doctor_id: 'DOC-0003',
-    register_id: 'SLMC-10003',
-    doctors_name: 'Dr. CS023',
-    degrees: 'MBBS, MD',
-    working_hospital: 'MediTrack General Hospital',
-    is_available: true,
-    available_until: '05:00 PM',
-  },
-  {
-    doctor_id: 'DOC-0001',
-    register_id: 'SLMC-10002',
-    doctors_name: 'Dr. Priya Singh',
-    degrees: 'MBBS, MD',
-    working_hospital: 'MediTrack General Hospital',
-    is_available: true,
-    available_until: '05:00 PM',
-  },
-  {
-    doctor_id: 'DOC-0004',
-    register_id: 'SLMC-10004',
-    doctors_name: 'Dr. Chathura',
-    degrees: 'MBBS',
-    working_hospital: 'National Hospital of Sri Lanka',
-    is_available: false,
-  },
-  {
-    doctor_id: 'DOC-0010',
-    register_id: 'SLMC-10010',
-    doctors_name: 'Dr. Saman',
-    degrees: 'MBBS',
-    working_hospital: 'Matara General Hospital',
-    is_available: false,
-  },
-];
 
 export function HomeScreen() {
   const { session } = useAuth();
@@ -204,7 +168,8 @@ export function HomeScreen() {
   ]);
 
   // Doctors Search
-  const [doctors, setDoctors] = useState<Doctor[]>(DEFAULT_DOCTORS);
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [doctorsError, setDoctorsError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [loadingDoctors, setLoadingDoctors] = useState(false);
 
@@ -251,7 +216,7 @@ export function HomeScreen() {
           setSelectedQueueDoctor((prev) => prev || live || data.doctors[0]);
         }
       } catch {
-        // Fallback to verified local doctors
+        setDoctorsError('Could not load doctors. Check your connection and reopen the app.');
       } finally {
         setLoadingDoctors(false);
       }
@@ -455,6 +420,8 @@ export function HomeScreen() {
             <AppText style={styles.scanPulseBtnText}>Scan Pulse</AppText>
           </Pressable>
         </View>
+
+        <DemoNotice>These are not your readings. Do not use them for health decisions.</DemoNotice>
 
         {/* 3 Metric Tiles */}
         <View style={styles.vitalsMetricRow}>
@@ -714,6 +681,8 @@ export function HomeScreen() {
           </View>
         </View>
 
+        <DemoNotice>These are not your medicines. Follow your own prescription.</DemoNotice>
+
         {/* Progress Bar */}
         <View style={styles.progressBarTrack}>
           <View
@@ -829,6 +798,8 @@ export function HomeScreen() {
             <Ionicons name="chevron-forward" size={13} color="#7C3AED" />
           </Pressable>
         </View>
+
+        <DemoNotice>These are not real case numbers.</DemoNotice>
 
         <View style={styles.districtList}>
           {/* Colombo District */}
@@ -978,6 +949,10 @@ export function HomeScreen() {
         {/* Doctors List */}
         {loadingDoctors ? (
           <ActivityIndicator color="#7C3AED" style={{ marginVertical: 20 }} />
+        ) : doctors.length === 0 ? (
+          <AppText accessibilityRole="alert" muted>
+            {doctorsError || 'No doctors are listed yet.'}
+          </AppText>
         ) : (
           <View style={styles.doctorsList}>
             {filteredDoctors.map((doc) => (
@@ -1324,6 +1299,8 @@ export function HomeScreen() {
                 <Ionicons name="close" size={24} color="#64748B" />
               </Pressable>
             </View>
+
+            <DemoNotice>The camera is not used. The result is a random number.</DemoNotice>
 
             {/* Simulated Finger Camera Area */}
             <View style={[styles.cameraRing, isScanning && styles.cameraRingActive]}>

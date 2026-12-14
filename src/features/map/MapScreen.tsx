@@ -4,11 +4,12 @@ import {
   View,
   Pressable,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/ui/Screen';
+import { showMessage } from '@/components/ui/AppMessage';
 import { AppText } from '@/components/ui/AppText';
+import { DemoNotice } from '@/components/ui/DemoNotice';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppButton } from '@/components/ui/AppButton';
 import { router } from 'expo-router';
@@ -26,9 +27,9 @@ export function MapScreen() {
     setTimeout(() => {
       setIsSyncingLocation(false);
       setLastSyncedTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      Alert.alert(
-        'GPS Coordinates Synced',
-        'Your current location (Colombo 07) has been safely updated with the MOH Disease Intelligence Network.'
+      showMessage(
+        'Demo only',
+        'Your location was not read or sent. To share your real location, use Manage location tracking.'
       );
     }, 1200);
   };
@@ -62,6 +63,10 @@ export function MapScreen() {
 
   return (
     <Screen>
+      <DemoNotice>
+        The area, contacts, outbreaks and distances on this screen are examples, not real alerts.
+      </DemoNotice>
+
       {/* Top GPS / Mobility Status Banner */}
       <View style={styles.topStatusBanner}>
         <View style={styles.gpsIconBox}>
@@ -122,6 +127,8 @@ export function MapScreen() {
           </View>
         </View>
 
+        <DemoNotice>No contact tracing is running. These are not your contacts.</DemoNotice>
+
         <View style={styles.contactStatsGrid}>
           <View style={styles.contactStatTile}>
             <AppText variant="caption" muted>Direct Contacts</AppText>
@@ -164,6 +171,8 @@ export function MapScreen() {
             Active Disease Hotspots (MOH)
           </AppText>
         </View>
+
+        <DemoNotice>These outbreaks are not from the MOH.</DemoNotice>
 
         {/* Filter Pills */}
         <View style={styles.filterPillsRow}>

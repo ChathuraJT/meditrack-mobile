@@ -9,6 +9,7 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
+import { DemoNotice } from '@/components/ui/DemoNotice';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppButton } from '@/components/ui/AppButton';
 import { colors, spacing, radius } from '@/theme/tokens';
@@ -85,6 +86,10 @@ export function MedicationsScreen() {
 
   return (
     <Screen>
+      <DemoNotice>
+        These are not your prescriptions. Do not take medicine based on this screen.
+      </DemoNotice>
+
       {/* Header Banner */}
       <View style={styles.topBanner}>
         <View style={styles.bannerIconBox}>
@@ -291,6 +296,8 @@ export function MedicationsScreen() {
                 <Ionicons name="close" size={24} color="#64748B" />
               </Pressable>
             </View>
+
+            <DemoNotice>This is not a real prescription code. A pharmacy cannot use it.</DemoNotice>
 
             <View style={styles.qrPlaceholder}>
               <Ionicons name="qr-code" size={160} color="#0F172A" />

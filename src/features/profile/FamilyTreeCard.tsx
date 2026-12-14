@@ -6,10 +6,11 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { showMessage } from '@/components/ui/AppMessage';
 import { AppText } from '@/components/ui/AppText';
+import { DemoNotice } from '@/components/ui/DemoNotice';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppButton } from '@/components/ui/AppButton';
 import { colors, spacing, radius } from '@/theme/tokens';
@@ -45,16 +46,16 @@ export function FamilyTreeCard() {
 
   const handleSaveFamily = () => {
     if (!motherName.trim() || !fatherName.trim()) {
-      Alert.alert('Required Fields', 'Please enter both Mother and Father full names.');
+      showMessage('Required Fields', 'Please enter both Mother and Father full names.');
       return;
     }
     setSaving(true);
     setTimeout(() => {
       setSaving(false);
       setModalOpen(false);
-      Alert.alert(
-        'Family Tree Linked!',
-        `Your family lineage has been hashed into Family Unit: ${familyUnitId}. Siblings sharing this lineage are automatically linked.`
+      showMessage(
+        'Demo only',
+        'The names were not saved or linked to anyone.'
       );
     }, 1000);
   };
@@ -86,6 +87,8 @@ export function FamilyTreeCard() {
             <AppText style={styles.editBtnText}>Edit</AppText>
           </Pressable>
         </View>
+
+        <DemoNotice>This is not your family. Tell your doctor about real family conditions.</DemoNotice>
 
         {/* Visual Pedigree Tree Nodes */}
         <View style={styles.pedigreeSection}>

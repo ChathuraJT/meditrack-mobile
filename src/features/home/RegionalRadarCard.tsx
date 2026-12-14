@@ -2,6 +2,7 @@ import { View, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@/components/ui/AppText';
+import { DemoNotice } from '@/components/ui/DemoNotice';
 import { AppCard } from '@/components/ui/AppCard';
 import { spacing, radius, useThemeColors } from '@/theme/tokens';
 
@@ -36,6 +37,7 @@ export function RegionalRadarCard() {
           <Ionicons name="chevron-forward" size={13} color={colors.primary} />
         </Pressable>
       </View>
+      <DemoNotice>These are not real case numbers.</DemoNotice>
       <View style={styles.districtList}>
         <View style={styles.districtAlertBoxRed}>
           <View style={styles.districtHeader}>
