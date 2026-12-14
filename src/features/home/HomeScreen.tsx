@@ -12,7 +12,7 @@ import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { showMessage } from '@/components/ui/AppMessage';
 import { Screen } from '@/components/ui/Screen';
-import { bookingMessage } from '@/features/channel-doctor/booking';
+import { bookingMessage, localDate } from '@/features/channel-doctor/booking';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
@@ -135,7 +135,7 @@ export function HomeScreen() {
   // Booking Modal State
   const [bookingModalVisible, setBookingModalVisible] = useState(false);
   const [selectedDoctorForBooking, setSelectedDoctorForBooking] = useState<Doctor | null>(null);
-  const [bookingDate, setBookingDate] = useState(new Date().toISOString().split('T')[0]);
+  const [bookingDate, setBookingDate] = useState(localDate());
   const [bookingReason, setBookingReason] = useState('');
   const [availability, setAvailability] = useState<{
     checked: boolean;
@@ -294,7 +294,7 @@ export function HomeScreen() {
 
   const handleOpenBooking = (doc: Doctor) => {
     setSelectedDoctorForBooking(doc);
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDate();
     setBookingDate(today);
     setBookingReason('');
     setBookingModalVisible(true);
