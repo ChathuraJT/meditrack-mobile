@@ -1,3 +1,4 @@
+import React from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppButton } from '@/components/ui/AppButton';
@@ -57,7 +58,7 @@ export function BookingSheet({
               : 'Doctor unavailable on selected date'
           }
           loading={submitting}
-          disabled={!free}
+          disabled={!free || checking}
           onPress={onConfirm}
         />
       }
@@ -96,6 +97,7 @@ export function BookingSheet({
         label="Appointment date (YYYY-MM-DD)"
         value={date}
         onChangeText={onDate}
+        editable={!submitting}
         placeholder="YYYY-MM-DD"
       />
       {checking ? (
@@ -129,6 +131,7 @@ export function BookingSheet({
         label="Reason for visit or symptoms (optional)"
         value={reason}
         onChangeText={onReason}
+        editable={!submitting}
         placeholder="For example: headache, routine checkup"
         multiline
       />

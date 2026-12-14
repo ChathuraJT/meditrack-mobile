@@ -29,6 +29,8 @@ export interface QueueStatus {
 
 export interface Availability {
   checked: boolean;
+  doctorId?: string;
+  date?: string;
   available: boolean;
   doctor_name?: string;
   start_time?: string;

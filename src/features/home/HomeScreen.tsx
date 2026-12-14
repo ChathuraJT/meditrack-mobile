@@ -23,7 +23,6 @@ import { OptionPills } from '@/components/ui/OptionPills';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { StatTile } from '@/components/ui/StatTile';
 import { useAuth } from '@/features/auth/AuthProvider';
 import type { RecoveryCheckIn } from '@/features/care/demoData';
 import { loadDemoState } from '@/features/care/demoService';
@@ -36,6 +35,7 @@ import {
 import { readingTime, usePulseReadings } from '@/features/vitals/pulse';
 import { apiFetch } from '@/lib/api';
 import { layout, radius, useThemeColors } from '@/theme/tokens';
+import { DoctorCard, onlineUntil, QueueTiles } from './DoctorQueue';
 import { BookingSheet, PassSheet } from './QueueSheets';
 import type { Availability, Doctor, QueueStatus } from './types';
 import { VitalCard } from './VitalCard';
@@ -565,25 +565,7 @@ export function HomeScreen() {
             />
           }
         />
-        <View style={styles.tiles}>
-          <StatTile
-            label="Your token"
-            value={activeAppt?.my_token ?? '--'}
-            note={activeAppt?.appointment_date ?? 'Not booked'}
-          />
-          <StatTile
-            label="Now calling"
-            value={activeAppt?.current_serving_token ?? '--'}
-            note={
-              activeAppt ? `${activeAppt.patients_ahead} ahead` : 'Queue idle'
-            }
-          />
-          <StatTile
-            label="Est. wait"
-            value={activeAppt ? `${activeAppt.estimated_wait_minutes}m` : '--'}
-            note="~10m / patient"
-          />
-        </View>
+        <QueueTiles appointment={activeAppt} />
         {activeAppt ? (
           <>
             <AppText variant="caption" muted>
@@ -692,30 +674,11 @@ export function HomeScreen() {
           <AppText muted>No doctors match your search or filter.</AppText>
         ) : (
           filteredDoctors.map((doc) => (
-            <View
+            <DoctorCard
               key={doc.doctor_id}
-              style={[styles.doctor, { backgroundColor: colors.background }]}
-            >
-              <View style={styles.between}>
-                <AppText style={[styles.semibold, styles.flex]}>
-                  {doc.doctors_name}
-                </AppText>
-                <Badge
-                  label={doc.is_available ? onlineUntil(doc) : doc.register_id}
-                  tone={doc.is_available ? 'success' : 'neutral'}
-                />
-              </View>
-              <AppText variant="caption" muted>
-                {doc.degrees} · {doc.working_hospital}
-              </AppText>
-              <AppButton
-                compact
-                variant="tonal"
-                label="Book queue token"
-                accessibilityLabel={`Book queue token with ${doc.doctors_name}`}
-                onPress={() => handleOpenBooking(doc)}
-              />
-            </View>
+              doctor={doc}
+              onBook={() => handleOpenBooking(doc)}
+            />
           ))
         )}
         <AppButton
@@ -787,12 +750,6 @@ function clock(time: string) {
   return time.replace(/^0/, '');
 }
 
-function onlineUntil(doctor: Doctor) {
-  return doctor.available_until
-    ? `online until ${doctor.available_until}`
-    : 'online';
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   tight: { gap: 2 },
@@ -833,6 +790,4 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: layout.cardGap },
   track: { height: 8, borderRadius: radius.pill, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  doctor: { borderRadius: radius.tile, padding: 14, gap: 8 },
 });

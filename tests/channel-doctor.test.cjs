@@ -96,14 +96,10 @@ test('changing dates discards stale availability and blocks invalid booking and 
     working_hospital: 'Test Hospital',
     is_available: true,
   };
-  const theme = { accents: { blue: 'blue' } };
   const mocks = {
     react,
     'react-native': {
       View: 'View',
-      Pressable: 'Pressable',
-      TextInput: 'TextInput',
-      Modal: 'Modal',
       ActivityIndicator: 'Spinner',
       StyleSheet: { create: (s) => s },
     },
@@ -113,9 +109,27 @@ test('changing dates discards stale availability and blocks invalid booking and 
     '@/components/ui/AppMessage': { showMessage() {} },
     '@/components/ui/Screen': { Screen: 'Screen' },
     '@/components/ui/AppText': { AppText: 'Text' },
-    '@/components/ui/CareCard': 'Card',
-    '@/theme/careCard': { useCareCardColors: () => theme },
-    '@/theme/tokens': { useThemeColors: () => ({}), spacing: {}, radius: {} },
+    '@/components/ui/ScreenHeader': { ScreenHeader: 'ScreenHeader' },
+    '@/components/ui/AppButton': { AppButton: 'Button' },
+    '@/components/ui/AppCard': { AppCard: 'Card' },
+    '@/components/ui/AppInput': { AppInput: 'Input' },
+    '@/components/ui/AppTextInput': { AppTextInput: 'TextInput' },
+    '@/components/ui/Badge': { Badge: 'Badge' },
+    '@/components/ui/CardHeader': {
+      CardHeader: 'CardHeader',
+      IconCircle: 'IconCircle',
+    },
+    '@/components/ui/OptionPills': { OptionPills: 'OptionPills' },
+    '@/components/ui/Sheet': { Sheet: 'Sheet' },
+    '@/features/home/DoctorQueue': {
+      DoctorCard: 'DoctorCard',
+      QueueTiles: 'QueueTiles',
+      onlineUntil: () => 'online',
+    },
+    '@/theme/tokens': {
+      useThemeColors: () => ({ care: { doctor: {} } }),
+      radius: {},
+    },
     '@/features/auth/AuthProvider': {
       useAuth: () => ({ session: { user: { username: 'patient' } } }),
     },
@@ -133,6 +147,9 @@ test('changing dates discards stale availability and blocks invalid booking and 
       },
     },
   };
+  // The real booking sheet, so its disabled rule is tested too.
+  const sheets = compile('src/features/home/QueueSheets.tsx', mocks);
+  mocks['@/features/home/QueueSheets'] = sheets;
   const { ChannelDoctorScreen } = compile(
     'src/features/channel-doctor/ChannelDoctorScreen.tsx',
     mocks,
@@ -156,58 +173,32 @@ test('changing dates discards stale availability and blocks invalid booking and 
     await flush();
     let tree = render();
     nodes(tree)
-      .find(
-        (n) =>
-          n.type === 'Pressable' &&
-          String(JSON.stringify(n.props.children)).includes(
-            'Book Queue Token (Live)',
-          ),
-      )
-      .props.onPress();
-    tree = render();
+      .find((n) => n.type === 'DoctorCard')
+      .props.onBook();
+    const sheet = () => {
+      const { type, props } = nodes(render()).find(
+        (n) => n.type === sheets.BookingSheet,
+      );
+      return type(props);
+    };
+    assert.equal(sheet().props.visible, true);
     const dateInput = () =>
-      nodes(render()).find(
-        (n) => n.type === 'TextInput' && n.props.placeholder === 'YYYY-MM-DD',
+      nodes(sheet()).find(
+        (n) => n.type === 'Input' && n.props.placeholder === 'YYYY-MM-DD',
       );
     dateInput().props.onChangeText('2099-01-01');
     pending[1]({ available: true, next_token: '2' });
     await flush();
     pending[0]({ available: false });
     await flush();
-    const confirm = () =>
-      nodes(render()).find(
-        (n) =>
-          n.type === 'Pressable' &&
-          n.props.children
-            .flat(Infinity)
-            .some(
-              (child) =>
-                child?.type === 'Text' &&
-                child.props.children.includes('Confirm & Get Queue Token'),
-            ),
-      );
+    const confirm = () => sheet().props.footer;
     assert.equal(
       confirm().props.disabled,
       false,
       'older response must not replace latest schedule',
     );
     dateInput().props.onChangeText('2099-01-0');
-    tree = render();
-    assert.equal(
-      nodes(tree).some(
-        (n) =>
-          n.type === 'Pressable' &&
-          !n.props.disabled &&
-          n.props.children
-            .flat(Infinity)
-            .some(
-              (child) =>
-                child?.type === 'Text' &&
-                child.props.children.includes('Confirm & Get Queue Token'),
-            ),
-      ),
-      false,
-    );
+    assert.equal(confirm().props.disabled, true);
     assert.equal(posts, 0);
     dateInput().props.onChangeText('2099-01-02');
     pending[2]({ available: true });
