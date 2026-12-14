@@ -1,8 +1,6 @@
-import { Text, type TextProps } from 'react-native';
-import { useColorScheme } from '@/theme/ThemeProvider';
+import { StyleSheet, Text, type TextProps } from 'react-native';
+import { useFontStyle } from '@/theme/fonts';
 import { typography, useThemeColors } from '@/theme/tokens';
-import { useContext } from 'react';
-import { CareCardTextContext } from './CareCard';
 
 type Props = TextProps & { variant?: keyof typeof typography; muted?: boolean };
 export function AppText({
@@ -12,22 +10,24 @@ export function AppText({
   ...props
 }: Props) {
   const colors = useThemeColors();
-  const isDark = useColorScheme() === 'dark';
-  const card = useContext(CareCardTextContext);
-  // High contrast on light clinical surfaces; theme colors on dark ones.
-  const lightColor = muted ? '#475569' : '#0F172A';
-  const darkColor = muted ? colors.secondary : colors.text;
-  const defaultColor = isDark ? darkColor : lightColor;
+  const fontStyle = useFontStyle();
+  const own = StyleSheet.flatten(style) ?? {};
+  // A custom size needs its own line height, or large text is cut off.
+  const lineHeight =
+    own.fontSize && !own.lineHeight
+      ? { lineHeight: Math.round(own.fontSize * 1.35) }
+      : null;
 
   return (
     <Text
       {...props}
       style={[
         typography[variant],
-        {
-          color: card ? (muted ? card.supporting : card.heading) : defaultColor,
-        },
-        style,
+        { color: muted ? colors.secondary : colors.text },
+        own,
+        lineHeight,
+        !own.fontFamily &&
+          fontStyle(own.fontWeight ?? typography[variant].fontWeight),
       ]}
     />
   );

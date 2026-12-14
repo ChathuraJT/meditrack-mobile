@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFonts } from 'expo-font';
 import {
   createContext,
   useContext,
@@ -8,6 +9,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { useColorScheme as useSystemColorScheme } from 'react-native';
+import { AppFontContext, appFonts } from './fonts';
 
 type Mode = 'light' | 'dark';
 const KEY = 'meditrack.appearance.v1';
@@ -25,6 +27,8 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // If loading fails, the app continues with the system font.
+  const [fontsLoaded] = useFonts(appFonts);
   const lock = useRef(false);
   const mode = choice ?? (system === 'dark' ? 'dark' : 'light');
   useEffect(() => {
@@ -61,7 +65,9 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   };
   return (
     <ThemeContext.Provider value={{ mode, ready, saving, error, toggle }}>
-      {children}
+      <AppFontContext.Provider value={fontsLoaded}>
+        {children}
+      </AppFontContext.Provider>
     </ThemeContext.Provider>
   );
 }
