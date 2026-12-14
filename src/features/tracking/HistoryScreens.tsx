@@ -5,6 +5,7 @@ import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { spacing, useThemeColors } from '@/theme/tokens';
 import {
   analysisScore,
@@ -67,13 +68,16 @@ export function LocationHistoryScreen() {
   const current = Math.min(page, Math.max(0, Math.ceil(rows.length / 20) - 1));
   return (
     <Screen>
-      <AppText variant="title">Your location history</AppText>
-      <AppText muted>
-        Locations saved to your account. The server returns your latest 500
-        records from the last 14 days. Pending device records appear in tracking
-        status.
-      </AppText>
-      <AppButton label="Refresh history" loading={loading} onPress={refresh} />
+      <ScreenHeader
+        title="Your location history"
+        subtitle="Locations saved to your account. The server returns your latest 500 records from the last 14 days. Pending device records appear in tracking status."
+      />
+      <AppButton
+        label="Refresh history"
+        variant="tonal"
+        loading={loading}
+        onPress={refresh}
+      />
       {error && (
         <AppText accessibilityRole="alert" style={{ color: colors.error }}>
           {error}
@@ -106,11 +110,13 @@ export function LocationHistoryScreen() {
           </AppText>
           <AppButton
             label="Previous"
+            variant="tonal"
             disabled={current === 0}
             onPress={() => setPage(current - 1)}
           />
           <AppButton
             label="Next"
+            variant="tonal"
             disabled={(current + 1) * 20 >= rows.length}
             onPress={() => setPage(current + 1)}
           />
@@ -159,12 +165,16 @@ export function ExposureAnalysisScreen() {
   const colors = useThemeColors();
   return (
     <Screen>
-      <AppText variant="title">Exposure analysis</AppText>
-      <AppText muted>
-        Existing summaries from your account. Uploading locations does not
-        immediately calculate a score; server processing must run first.
-      </AppText>
-      <AppButton label="Refresh analysis" loading={loading} onPress={refresh} />
+      <ScreenHeader
+        title="Exposure analysis"
+        subtitle="Existing summaries from your account. Uploading locations does not immediately calculate a score; server processing must run first."
+      />
+      <AppButton
+        label="Refresh analysis"
+        variant="tonal"
+        loading={loading}
+        onPress={refresh}
+      />
       {error && (
         <AppText accessibilityRole="alert" style={{ color: colors.error }}>
           {error}

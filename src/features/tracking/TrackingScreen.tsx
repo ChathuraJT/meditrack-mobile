@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Linking, Platform, StyleSheet, Switch, View } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
+import { AppSwitch } from '@/components/ui/AppSwitch';
 import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
-import { spacing, useThemeColors } from '@/theme/tokens';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { radius, spacing, useThemeColors } from '@/theme/tokens';
 import { useTrackingController, useTrackingState } from './TrackingProvider';
 import type { TrackingController } from './controller';
 import {
@@ -38,17 +40,13 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
     : 'Tracking off';
   return (
     <Screen>
-      <View style={styles.heading}>
-        <View style={[styles.icon, { backgroundColor: palette.button }]}>
-          <Ionicons name="navigate-outline" color="white" size={30} />
-        </View>
-        <AppText variant="heading">Your location, your control</AppText>
-        <AppText muted style={styles.center}>
-          Build your location history for future exposure checks.
-        </AppText>
-      </View>
+      <ScreenHeader
+        title="Location & privacy"
+        subtitle="Your location, your control. Build your location history for future exposure checks."
+      />
       <AppButton
         label="Find nearby BLE devices"
+        variant="tonal"
         onPress={() => router.push('/nearby-devices')}
       />
       <AppCard>
@@ -59,7 +57,7 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
               While you use MediTrack
             </AppText>
           </View>
-          <Switch
+          <AppSwitch
             accessibilityLabel="Start or stop location recording"
             value={state.enabled}
             disabled={
@@ -67,7 +65,6 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
               (!state.enabled && !canTrack) ||
               (!state.enabled && (state.busy || state.pendingOff))
             }
-            trackColor={{ false: palette.border, true: palette.accent }}
             onValueChange={(value) => {
               setConfirmClear(false);
               void (value ? controller.start() : controller.stop());
@@ -81,6 +78,7 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
         </AppText>
         <AppButton
           label="Terms & consent settings"
+          variant="tonal"
           onPress={() => router.push('/consent-settings')}
         />
         <AppText muted variant="caption">
@@ -107,6 +105,7 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
         {!state.enabled && state.consent && !state.pendingOff && (
           <AppButton
             label="Withdraw tracking consent"
+            variant="danger"
             disabled={state.busy}
             onPress={() => router.push('/consent-settings')}
           />
@@ -162,6 +161,7 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
           ) : (
             <AppButton
               label="Open device settings"
+              variant="tonal"
               onPress={() => {
                 void Linking.openSettings().catch(() => setSettingsError(true));
               }}
@@ -234,6 +234,7 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
               </AppText>
               <AppButton
                 label="Delete local locations"
+                variant="danger"
                 loading={state.busy}
                 onPress={() => {
                   setConfirmClear(false);
@@ -242,12 +243,14 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
               />
               <AppButton
                 label="Keep locations"
+                variant="tonal"
                 onPress={() => setConfirmClear(false)}
               />
             </>
           ) : (
             <AppButton
               label="Clear local locations"
+              variant="tonal"
               disabled={state.busy}
               onPress={() => setConfirmClear(true)}
             />
@@ -277,10 +280,12 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
         </AppText>
         <AppButton
           label="View location history"
+          variant="tonal"
           onPress={() => router.push('/location-history')}
         />
         <AppButton
           label="View exposure analysis"
+          variant="tonal"
           onPress={() => router.push('/exposure-analysis')}
         />
       </AppCard>
@@ -288,19 +293,6 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
   );
 }
 const styles = StyleSheet.create({
-  heading: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-  },
-  center: { textAlign: 'center' },
-  icon: {
-    width: 62,
-    height: 62,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -312,7 +304,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: 12,
+    borderRadius: radius.tile,
     alignItems: 'center',
   },
   details: { borderTopWidth: 1, paddingTop: spacing.md, gap: spacing.xs },

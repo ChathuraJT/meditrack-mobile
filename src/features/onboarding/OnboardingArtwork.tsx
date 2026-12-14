@@ -4,7 +4,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { radius, useThemeColors } from '@/theme/tokens';
 
 export type Scene = 'consultation' | 'recovery' | 'privacy';
-const art = { blueWash: '#E5F0FB', tealWash: '#DAF4F2', blueLight: '#B7D4EC' };
 
 export function OnboardingArtwork({
   scene,
@@ -234,14 +233,14 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       top: '10%',
       width: '82%',
       height: '77%',
-      backgroundColor: art.blueWash,
+      backgroundColor: colors.selected,
       borderTopLeftRadius: 110,
       borderTopRightRadius: 135,
       borderBottomLeftRadius: 130,
       borderBottomRightRadius: 90,
       transform: [{ rotate: '-12deg' }],
     },
-    tealBlob: { backgroundColor: art.tealWash },
+    tealBlob: { backgroundColor: colors.care.recovery.tint },
     orbit: {
       position: 'absolute',
       left: '4%',
@@ -269,7 +268,7 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       width: 11,
       height: 11,
       borderRadius: 6,
-      backgroundColor: art.blueLight,
+      backgroundColor: colors.mapWater,
     },
     consultationCard: {
       position: 'absolute',
@@ -292,7 +291,7 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       borderRadius: 90,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: art.blueWash,
+      backgroundColor: colors.selected,
       overflow: 'hidden',
     },
     coatBadge: {
@@ -309,7 +308,7 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       width: '52%',
       height: 7,
       borderRadius: 4,
-      backgroundColor: art.blueLight,
+      backgroundColor: colors.mapWater,
     },
     lineShort: {
       width: '35%',
@@ -413,7 +412,7 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       width: 7,
       height: 20,
       borderRadius: 4,
-      backgroundColor: art.blueLight,
+      backgroundColor: colors.mapWater,
     },
     calendarGrid: {
       flex: 1,
@@ -426,7 +425,7 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       width: '25%',
       height: '23%',
       borderRadius: 4,
-      backgroundColor: art.blueWash,
+      backgroundColor: colors.selected,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -456,7 +455,7 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       marginTop: '38%',
       width: '100%',
       paddingVertical: 9,
-      backgroundColor: art.tealWash,
+      backgroundColor: colors.care.recovery.tint,
       alignItems: 'center',
     },
     bottleLine: {
@@ -497,7 +496,7 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       width: '68%',
       height: '65%',
       borderRadius: 24,
-      backgroundColor: art.blueWash,
+      backgroundColor: colors.selected,
       borderWidth: 5,
       borderColor: colors.surface,
       overflow: 'hidden',
@@ -536,7 +535,7 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       bottom: '8%',
       width: '25%',
       height: '28%',
-      backgroundColor: '#B8E6DC',
+      backgroundColor: colors.successSurface,
       borderRadius: 14,
     },
     shield: {

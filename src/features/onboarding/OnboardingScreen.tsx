@@ -384,8 +384,8 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
     },
     dots: { flexDirection: 'row', justifyContent: 'center' },
     dotTarget: {
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       alignItems: 'center',
       justifyContent: 'center',
     },

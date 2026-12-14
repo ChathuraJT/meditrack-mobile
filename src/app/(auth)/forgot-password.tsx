@@ -1,5 +1,4 @@
 import { View, StyleSheet } from 'react-native';
-import { useColorScheme } from '@/theme/ThemeProvider';
 import { router } from 'expo-router';
 import { AuthScreen, TextAction, formStyles } from '@/features/auth/components';
 import { AppCard } from '@/components/ui/AppCard';
@@ -12,7 +11,6 @@ import { useState } from 'react';
 export default function ForgotPasswordScreen() {
   const colors = useThemeColors();
   const styles = createStyles(colors);
-  const isDark = useColorScheme() === 'dark';
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -26,12 +24,7 @@ export default function ForgotPasswordScreen() {
           <View style={formStyles.stack}>
             {submitted ? (
               <View style={styles.confirmation}>
-                <AppText
-                  style={[
-                    styles.confirmTitle,
-                    { color: isDark ? '#38BDF8' : colors.primary },
-                  ]}
-                >
+                <AppText variant="heading" style={styles.confirmTitle}>
                   Check your inbox
                 </AppText>
 
@@ -75,8 +68,6 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       alignItems: 'center',
     },
     confirmTitle: {
-      fontWeight: '600',
-      fontSize: 18,
       color: colors.primary,
       textAlign: 'center',
     },

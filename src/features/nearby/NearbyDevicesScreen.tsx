@@ -12,6 +12,7 @@ import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { spacing, useThemeColors } from '@/theme/tokens';
 import { NearbyController } from './controller';
 import { availabilityMessage, createScanner } from './scanner';
@@ -61,17 +62,13 @@ export function NearbyDevicesScreen() {
   const active = state.scanning || state.starting;
   return (
     <Screen>
-      <View style={styles.heading}>
-        <View style={[styles.icon, { backgroundColor: colors.button }]}>
-          <Ionicons name="bluetooth" color="white" size={32} />
-        </View>
-        <AppText variant="title">Nearby devices</AppText>
-        <AppText muted style={styles.center}>
-          Discover devices broadcasting Bluetooth Low Energy signals.
-        </AppText>
-      </View>
+      <ScreenHeader
+        title="Nearby devices"
+        subtitle="Discover devices broadcasting Bluetooth Low Energy signals."
+      />
       <AppButton
         label="Terms & consent settings"
+        variant="tonal"
         onPress={() => router.push('/consent-settings')}
       />
       <AppCard>
@@ -115,6 +112,7 @@ export function NearbyDevicesScreen() {
         {state.error && Platform.OS !== 'web' && (
           <AppButton
             label="Open app settings"
+            variant="tonal"
             onPress={() => {
               void Linking.openSettings().catch(() => setSettingsError(true));
             }}
@@ -199,19 +197,6 @@ export function NearbyDevicesScreen() {
   );
 }
 const styles = StyleSheet.create({
-  heading: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-  },
-  icon: {
-    width: 64,
-    height: 64,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  center: { textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
 });

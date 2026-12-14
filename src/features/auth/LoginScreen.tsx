@@ -3,14 +3,13 @@ import { AppCard } from '@/components/ui/AppCard';
 import { showMessage } from '@/components/ui/AppMessage';
 import { AppText } from '@/components/ui/AppText';
 import { apiFetch } from '@/lib/api';
-import { radius, spacing, useThemeColors } from '@/theme/tokens';
+import { spacing, useThemeColors } from '@/theme/tokens';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useColorScheme } from '@/theme/ThemeProvider';
 import { useAuth } from './AuthProvider';
 import {
   AuthScreen,
@@ -25,9 +24,6 @@ import { loginSchema, parseIdentifier } from './model';
 export function LoginScreen() {
   const colors = useThemeColors();
   const styles = createStyles(colors);
-  const primaryColor = '#0284C7';
-  const dividerLineColor = '#E2E8F0';
-  const dividerTextColor = '#64748B';
 
   const { available, signIn, setPendingPhone, setDraft } = useAuth();
   const [message, setMessage] = useState('');
@@ -157,7 +153,7 @@ export function LoginScreen() {
             >
               <AppText
                 variant="caption"
-                style={{ color: primaryColor, fontWeight: '600' }}
+                style={{ color: colors.primary, fontWeight: '600' }}
               >
                 Forgot password?
               </AppText>
@@ -171,25 +167,11 @@ export function LoginScreen() {
             />
 
             <View style={styles.dividerContainer}>
-              <View
-                style={[
-                  styles.dividerLine,
-                  { backgroundColor: dividerLineColor },
-                ]}
-              />
-              <AppText
-                variant="caption"
-                muted
-                style={[styles.dividerText, { color: dividerTextColor }]}
-              >
+              <View style={styles.dividerLine} />
+              <AppText variant="caption" muted style={styles.dividerText}>
                 or continue with
               </AppText>
-              <View
-                style={[
-                  styles.dividerLine,
-                  { backgroundColor: dividerLineColor },
-                ]}
-              />
+              <View style={styles.dividerLine} />
             </View>
 
             <View style={styles.socialRow}>
@@ -199,14 +181,10 @@ export function LoginScreen() {
                 onPress={() => handleSocialLogin('Google')}
                 style={({ pressed }) => [
                   styles.socialCircleButton,
-                  { borderColor: primaryColor },
-                  pressed && [
-                    styles.socialCircleButtonPressed,
-                    { backgroundColor: 'rgba(2, 132, 199, 0.1)' },
-                  ],
+                  pressed && styles.socialCircleButtonPressed,
                 ]}
               >
-                <Ionicons name="logo-google" size={28} color={primaryColor} />
+                <Ionicons name="logo-google" size={28} color={colors.primary} />
               </Pressable>
 
               <Pressable
@@ -215,14 +193,14 @@ export function LoginScreen() {
                 onPress={() => handleSocialLogin('Facebook')}
                 style={({ pressed }) => [
                   styles.socialCircleButton,
-                  { borderColor: primaryColor },
-                  pressed && [
-                    styles.socialCircleButtonPressed,
-                    { backgroundColor: 'rgba(2, 132, 199, 0.1)' },
-                  ],
+                  pressed && styles.socialCircleButtonPressed,
                 ]}
               >
-                <Ionicons name="logo-facebook" size={30} color={primaryColor} />
+                <Ionicons
+                  name="logo-facebook"
+                  size={30}
+                  color={colors.primary}
+                />
               </Pressable>
             </View>
           </View>
@@ -253,7 +231,8 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
   StyleSheet.create({
     forgotPassword: {
       alignSelf: 'flex-end',
-      paddingVertical: spacing.xs,
+      minHeight: 48,
+      justifyContent: 'center',
     },
     dividerContainer: {
       flexDirection: 'row',
@@ -280,14 +259,12 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
       width: 60,
       height: 60,
       borderRadius: 30,
-      borderWidth: 2,
-      borderColor: colors.primary,
-      backgroundColor: 'transparent',
+      backgroundColor: colors.subtle,
       alignItems: 'center',
       justifyContent: 'center',
     },
     socialCircleButtonPressed: {
       opacity: 0.7,
-      backgroundColor: 'rgba(20, 93, 160, 0.08)',
+      backgroundColor: colors.selected,
     },
   });

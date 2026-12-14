@@ -2,7 +2,7 @@ import { AppCard } from '@/components/ui/AppCard';
 import { AppInput } from '@/components/ui/AppInput';
 import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
-import { spacing, useThemeColors } from '@/theme/tokens';
+import { radius, spacing, useThemeColors } from '@/theme/tokens';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import {
@@ -12,7 +12,6 @@ import {
   type Path,
 } from 'react-hook-form';
 import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
-import { useColorScheme } from '@/theme/ThemeProvider';
 import { useAuth } from './AuthProvider';
 
 export function AuthScreen({
@@ -20,31 +19,40 @@ export function AuthScreen({
   description,
   children,
 }: PropsWithChildren<{ title: string; description: string }>) {
-  const isDark = useColorScheme() === 'dark';
-  const brandColor = isDark ? '#38BDF8' : '#0284C7';
   const { available } = useAuth();
   const colors = useThemeColors();
   const styles = createStyles(colors);
 
   return (
     <Screen edges={['top', 'left', 'right', 'bottom']}>
-      <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: spacing.sm }}>
+      <View
+        style={{
+          width: '100%',
+          maxWidth: 440,
+          alignSelf: 'center',
+          paddingHorizontal: spacing.sm,
+        }}
+      >
         <View style={styles.brand}>
           <Ionicons
             name="medical"
             size={32}
-            color={brandColor}
+            color={colors.primary}
             accessible={false}
           />
-          <AppText variant="heading" style={{ color: brandColor, fontWeight: '800', fontSize: 24 }}>
+          <AppText variant="heading" style={{ color: colors.primary }}>
             MediTrack
           </AppText>
         </View>
         <View style={styles.headerStack}>
-          <AppText variant="title" accessibilityRole="header" style={[styles.centerText, { color: isDark ? '#FFFFFF' : '#0F172A', fontWeight: '900', fontSize: 28 }]}>
+          <AppText
+            variant="title"
+            accessibilityRole="header"
+            style={styles.centerText}
+          >
             {title}
           </AppText>
-          <AppText muted style={[styles.centerText, { color: isDark ? '#94A3B8' : '#475569', fontSize: 14, fontWeight: '500' }]}>
+          <AppText muted style={styles.centerText}>
             {description}
           </AppText>
         </View>
@@ -78,7 +86,6 @@ export function FormField<T extends FieldValues>({
   const colors = useThemeColors();
   const styles = createStyles(colors);
   const [visible, setVisible] = useState(false);
-  const isDark = useColorScheme() === 'dark';
   return (
     <Controller
       control={control}
@@ -106,12 +113,11 @@ export function FormField<T extends FieldValues>({
                   accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
                   accessibilityState={{ expanded: visible }}
                   onPress={() => setVisible(!visible)}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   style={styles.eyeButton}
                 >
                   <Ionicons
                     name={visible ? 'eye-off-outline' : 'eye-outline'}
-                    color={isDark ? '#38BDF8' : colors.primary}
+                    color={colors.primary}
                     size={22}
                   />
                 </Pressable>
@@ -124,14 +130,24 @@ export function FormField<T extends FieldValues>({
   );
 }
 export function Feedback({ message }: { message: string }) {
+  const colors = useThemeColors();
   if (!message) return null;
   return (
-    <View style={{ backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECDD3', padding: spacing.sm, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Ionicons name="alert-circle" size={18} color="#E11D48" />
+    <View
+      style={{
+        backgroundColor: colors.errorSurface,
+        padding: 14,
+        borderRadius: radius.tile,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+      }}
+    >
+      <Ionicons name="alert-circle" size={18} color={colors.errorText} />
       <AppText
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        style={{ color: '#BE123C', fontWeight: '600', fontSize: 13, flex: 1 }}
+        style={{ color: colors.errorText, fontWeight: '600', flex: 1 }}
       >
         {message}
       </AppText>
@@ -157,7 +173,13 @@ export function TextAction({
       onPress={onPress}
       style={styles.action}
     >
-      <AppText style={{ color: '#0284C7', textAlign: 'center', fontWeight: '700', fontSize: 14 }}>
+      <AppText
+        style={{
+          color: colors.primary,
+          textAlign: 'center',
+          fontWeight: '600',
+        }}
+      >
         {label}
       </AppText>
     </Pressable>
@@ -209,8 +231,8 @@ const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
     },
     stack: { gap: spacing.sm },
     eyeButton: {
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
+      width: 48,
+      height: 48,
       justifyContent: 'center',
       alignItems: 'center',
     },
