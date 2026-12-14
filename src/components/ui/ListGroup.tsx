@@ -4,7 +4,7 @@ import {
   type PropsWithChildren,
   type ReactNode,
 } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { layout, radius, useThemeColors } from '@/theme/tokens';
 import { AppText } from './AppText';
 
@@ -66,10 +66,11 @@ export function ListRow({
   right?: ReactNode;
   onPress?: () => void;
 }) {
+  const { fontScale } = useWindowDimensions();
   const content = (
     <>
       {left}
-      <View style={styles.text}>
+      <View style={[styles.text, { flexBasis: 110 * fontScale }]}>
         <AppText style={styles.rowTitle}>{title}</AppText>
         {subtitle ? (
           <AppText variant="caption" muted>
@@ -107,10 +108,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    // When the text has no room, the right side moves below it.
+    flexWrap: 'wrap',
+    alignContent: 'center',
     minHeight: 64,
     paddingVertical: 10,
   },
-  text: { flex: 1, gap: 2 },
+  text: { flexGrow: 1, flexShrink: 1, gap: 2 },
   rowTitle: { fontWeight: '600' },
   pressed: { opacity: 0.6 },
 });

@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { radius, useThemeColors } from '@/theme/tokens';
 import { AppText } from './AppText';
 
@@ -17,11 +17,14 @@ export function StatTile({
   raised?: boolean;
 }) {
   const colors = useThemeColors();
+  const { fontScale } = useWindowDimensions();
   return (
     <View
       accessible
       style={[
         styles.tile,
+        // Larger text needs wider tiles, so a word never breaks in two.
+        { minWidth: 84 * fontScale },
         raised
           ? { backgroundColor: colors.surface, boxShadow: colors.cardShadow }
           : { backgroundColor: colors.background },
@@ -51,7 +54,6 @@ export function StatTile({
 const styles = StyleSheet.create({
   tile: {
     flex: 1,
-    minWidth: 76,
     borderRadius: radius.tile,
     padding: 12,
     gap: 2,

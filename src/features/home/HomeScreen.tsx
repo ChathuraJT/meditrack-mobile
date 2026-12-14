@@ -6,6 +6,7 @@ import {
   Linking,
   Pressable,
   StyleSheet,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { AppButton } from '@/components/ui/AppButton';
@@ -69,6 +70,7 @@ export function HomeScreen() {
   const { session } = useAuth();
   const username = session?.user?.username ?? '';
   const colors = useThemeColors();
+  const { fontScale } = useWindowDimensions();
   const onHero = { color: colors.onHero };
   const readings = usePulseReadings();
   const [showAllDoses, setShowAllDoses] = useState(false);
@@ -388,7 +390,7 @@ export function HomeScreen() {
             track={colors.heroTrack}
             textColor={colors.onHero}
           />
-          <View style={styles.heroRows}>
+          <View style={[styles.heroRows, { minWidth: 150 * fontScale }]}>
             {[
               ['Doses taken', `${completedDoses} of ${medications.length}`],
               [
@@ -775,7 +777,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 20,
   },
-  heroRows: { flex: 1, minWidth: 150, gap: 10 },
+  heroRows: { flex: 1, gap: 10 },
   heroTip: {
     borderRadius: radius.tile,
     paddingHorizontal: 14,
