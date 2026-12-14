@@ -52,7 +52,7 @@ export function SelectField<T extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => (
         <View style={{ gap: spacing.xs }}>
-          <AppText style={{ color: '#0F172A', fontWeight: '700', fontSize: 13.5, marginBottom: 2 }}>
+          <AppText style={{ color: isDark ? '#E2E8F0' : '#0F172A', fontWeight: '700', fontSize: 13.5, marginBottom: 2 }}>
             {label}
           </AppText>
           <Pressable
@@ -85,7 +85,7 @@ export function SelectField<T extends FieldValues>({
           </Pressable>
           {fieldState.error && (
             <AppText
-              style={{ color: '#E11D48', fontSize: 12, fontWeight: '600', marginTop: 2 }}
+              style={{ color: isDark ? '#FCA5A5' : '#E11D48', fontSize: 12, fontWeight: '600', marginTop: 2 }}
               accessibilityLiveRegion="polite"
             >
               {fieldState.error.message}

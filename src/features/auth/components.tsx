@@ -20,7 +20,8 @@ export function AuthScreen({
   description,
   children,
 }: PropsWithChildren<{ title: string; description: string }>) {
-  const brandColor = '#0284C7';
+  const isDark = useColorScheme() === 'dark';
+  const brandColor = isDark ? '#38BDF8' : '#0284C7';
   const { available } = useAuth();
   const colors = useThemeColors();
   const styles = createStyles(colors);
@@ -40,10 +41,10 @@ export function AuthScreen({
           </AppText>
         </View>
         <View style={styles.headerStack}>
-          <AppText variant="title" accessibilityRole="header" style={[styles.centerText, { color: '#0F172A', fontWeight: '900', fontSize: 28 }]}>
+          <AppText variant="title" accessibilityRole="header" style={[styles.centerText, { color: isDark ? '#FFFFFF' : '#0F172A', fontWeight: '900', fontSize: 28 }]}>
             {title}
           </AppText>
-          <AppText muted style={[styles.centerText, { color: '#475569', fontSize: 14, fontWeight: '500' }]}>
+          <AppText muted style={[styles.centerText, { color: isDark ? '#94A3B8' : '#475569', fontSize: 14, fontWeight: '500' }]}>
             {description}
           </AppText>
         </View>

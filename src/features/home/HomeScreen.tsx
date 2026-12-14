@@ -7,12 +7,14 @@ import {
   Modal,
   ActivityIndicator,
   Linking,
-  Alert,
 } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { showMessage } from '@/components/ui/AppMessage';
 import { Screen } from '@/components/ui/Screen';
+import { bookingMessage, localDate } from '@/features/channel-doctor/booking';
 import { AppText } from '@/components/ui/AppText';
+import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { apiFetch } from '@/lib/api';
@@ -133,7 +135,7 @@ export function HomeScreen() {
   // Booking Modal State
   const [bookingModalVisible, setBookingModalVisible] = useState(false);
   const [selectedDoctorForBooking, setSelectedDoctorForBooking] = useState<Doctor | null>(null);
-  const [bookingDate, setBookingDate] = useState(new Date().toISOString().split('T')[0]);
+  const [bookingDate, setBookingDate] = useState(localDate());
   const [bookingReason, setBookingReason] = useState('');
   const [availability, setAvailability] = useState<{
     checked: boolean;
@@ -224,6 +226,7 @@ export function HomeScreen() {
       if (data) {
         setQueueData(data);
       }
+      return data;
     } catch (e) {
       console.warn('Queue fetch failed:', e);
     } finally {
@@ -232,7 +235,8 @@ export function HomeScreen() {
   };
 
   useEffect(() => {
-    fetchLiveQueue();
+    void Promise.resolve().then(fetchLiveQueue);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [username]);
 
   // Load doctors from backend API
@@ -290,7 +294,7 @@ export function HomeScreen() {
 
   const handleOpenBooking = (doc: Doctor) => {
     setSelectedDoctorForBooking(doc);
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDate();
     setBookingDate(today);
     setBookingReason('');
     setBookingModalVisible(true);
@@ -314,17 +318,23 @@ export function HomeScreen() {
         }),
       });
 
-      if (res?.appointment) {
+      if (!res?.appointment)
+        throw new Error('The server did not confirm your appointment. Check your queue before trying again.');
+      if (res.appointment) {
         setBookingModalVisible(false);
-        await fetchLiveQueue();
-        Alert.alert(
-          'Queue Token Confirmed! 🎉',
-          `Your queue token is ${res.appointment.token_label}.\n\nDoctor: ${res.appointment.doctor_name}\nTime: ${res.appointment.session_start_time || '09:00 AM'}\nEstimated Wait: ${res.appointment.estimated_wait_minutes || 0} mins`,
-          [{ text: 'View Queue Pass', onPress: () => setPassModalVisible(true) }]
+        const queue = await fetchLiveQueue();
+        const { title, body } = bookingMessage(res);
+        // The pass shows one appointment, which may not be the one just booked.
+        showMessage(
+          title,
+          body,
+          queue?.appointment?.id === res.appointment.id
+            ? { text: 'View Queue Pass', onPress: () => setPassModalVisible(true) }
+            : undefined
         );
       }
     } catch (err: any) {
-      Alert.alert('Booking Notice', err?.message || 'Could not complete booking. Please try again.');
+      showMessage('Booking not completed', err?.message || 'Could not complete booking. Please try again.');
     } finally {
       setBookingSubmitting(false);
     }
@@ -365,7 +375,7 @@ export function HomeScreen() {
             </View>
           </View>
           <AppText variant="caption" muted style={{ fontWeight: '600' }}>
-            ID: PAT-2026-088
+            {session?.user?.id ? `Patient ID: ${session.user.id}` : ''}
           </AppText>
         </View>
 
@@ -380,12 +390,12 @@ export function HomeScreen() {
               {username}
             </AppText>
             <View style={styles.metaRow}>
-              <AppText variant="caption" muted>Age: 24 Yrs</AppText>
+              <AppText variant="caption" muted>Age: Not recorded</AppText>
               <AppText variant="caption" muted> • </AppText>
-              <AppText variant="caption" muted>Gender: Female</AppText>
+              <AppText variant="caption" muted>Gender: Not recorded</AppText>
               <AppText variant="caption" muted> • </AppText>
               <AppText variant="caption" style={styles.bloodText}>
-                Blood: <AppText variant="caption" style={styles.bloodValue}>O+</AppText>
+                Blood: Not recorded
               </AppText>
             </View>
           </View>
@@ -397,30 +407,13 @@ export function HomeScreen() {
             <View style={styles.allergyTitleRow}>
               <Ionicons name="warning-outline" size={15} color="#E11D48" />
               <AppText variant="caption" style={styles.allergyTitle}>
-                DOCUMENTED DRUG ALLERGIES
-              </AppText>
-            </View>
-            <View style={styles.activeAlertBadge}>
-              <AppText variant="caption" style={styles.activeAlertText}>
-                Active Alert
+                DRUG ALLERGIES
               </AppText>
             </View>
           </View>
-          <View style={styles.allergyChipsRow}>
-            <View style={styles.allergyChip}>
-              <AppText variant="caption" style={styles.allergyChipText}>
-                Penicillin
-              </AppText>
-            </View>
-            <View style={styles.allergyChip}>
-              <AppText variant="caption" style={styles.allergyChipText}>
-                Aspirin
-              </AppText>
-            </View>
-            <AppText variant="caption" muted style={styles.allergyNote}>
-              Strictly cross-screened
-            </AppText>
-          </View>
+          <AppText variant="caption" style={styles.allergyTitle}>
+            Not recorded in this app. Tell your doctor about any allergies.
+          </AppText>
         </View>
 
         {/* Emergency Contact */}
@@ -429,7 +422,7 @@ export function HomeScreen() {
           <AppText variant="caption" muted style={{ flex: 1 }}>
             Emergency Contact:{' '}
             <AppText variant="caption" style={{ fontWeight: '700', color: '#0F172A' }}>
-              +94 77 123 4567
+              Not recorded
             </AppText>
           </AppText>
           <Pressable onPress={() => Linking.openURL('tel:1990')}>
@@ -911,6 +904,10 @@ export function HomeScreen() {
             </View>
           </View>
         </View>
+        <AppButton
+          label="Open Channel Doctor"
+          onPress={() => router.push('/channel-doctor')}
+        />
 
         {/* Available Filter Toggle Tabs */}
         <View style={{ flexDirection: 'row', gap: 8, marginVertical: 10 }}>

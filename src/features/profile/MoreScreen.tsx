@@ -1,3 +1,4 @@
+import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
@@ -6,9 +7,12 @@ import { SignOutButton } from '@/features/auth/SignOutButton';
 import { FamilyTreeCard } from './FamilyTreeCard';
 import { View, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
+import { useAppearance } from '@/theme/ThemeProvider';
 import { spacing, radius } from '@/theme/tokens';
 
 export function MoreScreen() {
+  const appearance = useAppearance();
   const { session } = useAuth();
 
   return (
@@ -54,6 +58,38 @@ export function MoreScreen() {
           <AppText variant="caption" style={styles.detailVal}>MediTrack Cloud EHR</AppText>
         </View>
       </AppCard>
+
+      {/* 3. PRIVACY, APPEARANCE & TRACKING */}
+      <AppCard>
+        <AppText variant="heading">Privacy & consent</AppText>
+        <AppButton
+          label="Terms & consent settings"
+          onPress={() => router.push('/consent-settings')}
+        />
+      </AppCard>
+      <AppCard>
+        <AppText variant="heading">Appearance</AppText>
+        <AppText muted>
+          Current mode: {appearance.mode}. Your choice is saved on this device.
+        </AppText>
+        <AppButton
+          label={`Switch to ${appearance.mode === 'dark' ? 'light' : 'dark'} mode`}
+          disabled={!appearance.ready}
+          loading={appearance.saving}
+          onPress={() => void appearance.toggle()}
+        />
+        {appearance.error && (
+          <AppText accessibilityRole="alert">{appearance.error}</AppText>
+        )}
+      </AppCard>
+      <AppButton
+        label="Location & privacy"
+        onPress={() => router.push('/tracking')}
+      />
+      <AppButton
+        label="Nearby BLE devices"
+        onPress={() => router.push('/nearby-devices')}
+      />
 
       {/* Sign Out Button */}
       <SignOutButton />

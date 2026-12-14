@@ -10,6 +10,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
 import { AppCard } from '@/components/ui/AppCard';
+import { AppButton } from '@/components/ui/AppButton';
+import { router } from 'expo-router';
 import { colors, spacing, radius } from '@/theme/tokens';
 import { useAuth } from '@/features/auth/AuthProvider';
 
@@ -91,6 +93,18 @@ export function MapScreen() {
           )}
         </Pressable>
       </View>
+
+      {/* Real consent, GPS and upload controls */}
+      <AppCard>
+        <AppText variant="heading">Location tracking</AppText>
+        <AppText muted>
+          Manage consent, GPS permission and locations saved on your device.
+        </AppText>
+        <AppButton
+          label="Manage location tracking"
+          onPress={() => router.push('/tracking')}
+        />
+      </AppCard>
 
       {/* Contact Tracing & Proximity Card */}
       <AppCard style={styles.contactCard}>
