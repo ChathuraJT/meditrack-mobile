@@ -66,7 +66,7 @@ export function LocationHistoryScreen() {
   const colors = useThemeColors();
   const current = Math.min(page, Math.max(0, Math.ceil(rows.length / 20) - 1));
   return (
-    <Screen withPattern>
+    <Screen>
       <AppText variant="title">Your location history</AppText>
       <AppText muted>
         Locations saved to your account. The server returns your latest 500
@@ -158,7 +158,7 @@ export function ExposureAnalysisScreen() {
     useAccountRecords<Analysis>(loadAnalyses);
   const colors = useThemeColors();
   return (
-    <Screen withPattern>
+    <Screen>
       <AppText variant="title">Exposure analysis</AppText>
       <AppText muted>
         Existing summaries from your account. Uploading locations does not

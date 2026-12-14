@@ -11,6 +11,7 @@ export function AppTabs() {
         <TabTrigger name="medications" href="/medications" />
         <TabTrigger name="recovery" href="/recovery" />
         <TabTrigger name="map" href="/map" />
+        <TabTrigger name="more" href="/more" />
       </TabList>
     </Tabs>
   );

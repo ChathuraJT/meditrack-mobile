@@ -49,13 +49,10 @@ export function MessageHost() {
   const close = () => setCurrent(null);
   return (
     <Modal visible transparent onRequestClose={close}>
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
         <View
           accessibilityRole="alert"
-          style={[
-            styles.card,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
+          style={[styles.card, { backgroundColor: colors.surface }]}
         >
           <AppText variant="heading" style={{ color: colors.text }}>
             {message.title}
@@ -80,14 +77,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.lg,
-    backgroundColor: 'rgba(8, 25, 48, 0.6)',
   },
   card: {
     width: '100%',
     maxWidth: 400,
     gap: spacing.md,
     padding: spacing.lg,
-    borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
   },
 });

@@ -7,17 +7,12 @@ import { AppText } from './AppText';
 /** Marks invented content, so nobody reads it as their own health information. */
 export function DemoNotice({ children }: { children: string }) {
   const colors = useThemeColors();
+  const color = { color: colors.warningText };
   return (
     <View style={[styles.notice, { backgroundColor: colors.warningSurface }]}>
-      <Ionicons name="flask-outline" size={16} color={colors.warningText} />
-      <AppText
-        variant="caption"
-        style={[styles.text, { color: colors.warningText }]}
-      >
-        <AppText
-          variant="caption"
-          style={[styles.label, { color: colors.warningText }]}
-        >
+      <Ionicons name="flask-outline" size={18} color={colors.warningText} />
+      <AppText variant="caption" style={[styles.text, color]}>
+        <AppText variant="caption" style={[styles.label, color]}>
           Demo data.
         </AppText>{' '}
         {children}
@@ -31,8 +26,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radius.sm,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: radius.tile,
   },
   text: { flex: 1 },
   label: { fontWeight: '700' },

@@ -166,7 +166,6 @@ function ConsentForm({
   };
   return (
     <Screen
-      withPattern
       edges={manage ? ['left', 'right'] : ['top', 'left', 'right', 'bottom']}
     >
       <AppText variant="title" accessibilityRole="header">

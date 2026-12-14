@@ -1,6 +1,5 @@
-import { MedicalPatternBackground } from '@/components/MedicalPatternBackground';
-import { spacing, useThemeColors } from '@/theme/tokens';
-import type { PropsWithChildren } from 'react';
+import { layout, spacing, useThemeColors } from '@/theme/tokens';
+import type { PropsWithChildren, ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -11,72 +10,62 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type ScreenProps = PropsWithChildren<{
-  withPattern?: boolean;
-  patternDensity?: 'sparse' | 'balanced' | 'dense';
-  patternOpacity?: number;
   edges?: readonly ('top' | 'left' | 'right' | 'bottom')[];
+  /** The main action. It stays above the tab bar while the page scrolls. */
+  footer?: ReactNode;
 }>;
 
 export function Screen({
   children,
-  withPattern = false,
-  patternDensity = 'sparse',
-  patternOpacity = 0.22,
   edges = ['left', 'right'],
+  footer,
 }: ScreenProps) {
   const colors = useThemeColors();
-  const content = (
+  return (
     <SafeAreaView
-      style={[
-        styles.safe,
-        { backgroundColor: withPattern ? 'transparent' : colors.background },
-      ]}
+      style={[styles.fill, { backgroundColor: colors.background }]}
       edges={edges}
     >
       <KeyboardAvoidingView
-        style={[styles.safe, { backgroundColor: 'transparent' }]}
+        style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
-          style={styles.transparent}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
           <View style={styles.content}>{children}</View>
         </ScrollView>
+        {footer && (
+          <View style={styles.footer}>
+            <View style={styles.footerContent}>{footer}</View>
+          </View>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
-
-  if (withPattern) {
-    return (
-      <MedicalPatternBackground
-        density={patternDensity}
-        opacity={patternOpacity}
-        backgroundColor={colors.background}
-      >
-        {content}
-      </MedicalPatternBackground>
-    );
-  }
-
-  return content;
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1 },
-  transparent: { backgroundColor: 'transparent' },
+  fill: { flex: 1 },
   scroll: {
     flexGrow: 1,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
+    paddingHorizontal: layout.edge,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
   },
   content: {
     width: '100%',
-    maxWidth: 680,
+    maxWidth: layout.maxWidth,
     alignSelf: 'center',
-    gap: spacing.md,
+    gap: layout.cardGap,
+  },
+  footer: { paddingHorizontal: layout.edge, paddingVertical: 10 },
+  footerContent: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
+    gap: spacing.sm,
   },
 });

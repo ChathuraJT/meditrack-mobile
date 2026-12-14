@@ -321,7 +321,7 @@ export function HomeScreen() {
   const activeAppt = queueData?.appointment;
 
   return (
-    <Screen withPattern={false}>
+    <Screen>
       {/* ========================================================================= */}
       {/* 1. PATIENT HEALTH IDENTITY CARD (SL-HEALTH-PASS)                          */}
       {/* ========================================================================= */}

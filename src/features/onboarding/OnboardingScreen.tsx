@@ -1,4 +1,3 @@
-import { MedicalPatternBackground } from '@/components/MedicalPatternBackground';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -6,7 +5,6 @@ import { spacing, useThemeColors } from '@/theme/tokens';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { useColorScheme } from '@/theme/ThemeProvider';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OnboardingArtwork, type Scene } from './OnboardingArtwork';
@@ -43,13 +41,12 @@ const slides: {
 export function OnboardingScreen({ onComplete }: { onComplete?: () => void }) {
   const colors = useThemeColors();
   const styles = createStyles(colors);
-  const isDark = useColorScheme() === 'dark';
-  const brandColor = isDark ? '#38BDF8' : colors.primary;
-  const dotTrackColor = isDark ? '#1C4A75' : colors.border;
-  const dotActiveColor = isDark ? '#38BDF8' : colors.primary;
-  const eyebrowColor = isDark ? '#38BDF8' : colors.primary;
-  const titleColor = isDark ? '#FFFFFF' : colors.text;
-  const descColor = isDark ? '#CBD5E1' : colors.secondary;
+  const brandColor = colors.primary;
+  const dotTrackColor = colors.border;
+  const dotActiveColor = colors.primary;
+  const eyebrowColor = colors.primary;
+  const titleColor = colors.text;
+  const descColor = colors.secondary;
 
   const { width: windowWidth } = useWindowDimensions();
   const [width, setWidth] = useState(windowWidth);
@@ -101,8 +98,7 @@ export function OnboardingScreen({ onComplete }: { onComplete?: () => void }) {
     }
   }
   return (
-    <MedicalPatternBackground density="balanced" opacity={0.35}>
-      <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe}>
         <View style={styles.top}>
           {index > 0 ? (
             <Pressable
@@ -320,7 +316,7 @@ export function OnboardingScreen({ onComplete }: { onComplete?: () => void }) {
             muted
             style={[
               styles.note,
-              { color: isDark ? '#94A3B8' : colors.secondary },
+              { color: colors.secondary },
             ]}
           >
             {index === 2
@@ -329,12 +325,11 @@ export function OnboardingScreen({ onComplete }: { onComplete?: () => void }) {
           </AppText>
         </View>
       </SafeAreaView>
-    </MedicalPatternBackground>
   );
 }
 const createStyles = (colors: ReturnType<typeof useThemeColors>) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: 'transparent' },
+    safe: { flex: 1, backgroundColor: colors.background },
     top: {
       flexDirection: 'row',
       alignItems: 'center',

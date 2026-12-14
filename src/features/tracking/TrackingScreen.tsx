@@ -37,7 +37,7 @@ function TrackingContent({ controller }: { controller: TrackingController }) {
       : 'Paused in background'
     : 'Tracking off';
   return (
-    <Screen withPattern>
+    <Screen>
       <View style={styles.heading}>
         <View style={[styles.icon, { backgroundColor: palette.button }]}>
           <Ionicons name="navigate-outline" color="white" size={30} />

@@ -12,16 +12,10 @@ export function ThemeToggle() {
       accessibilityLabel={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
       accessibilityState={{ disabled: !ready || saving }}
       disabled={!ready || saving}
-      hitSlop={6}
       onPress={() => void toggle()}
       style={({ pressed }) => ({
-        width: 32,
-        height: 32,
-        borderRadius: 16,
-        marginRight: 8,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: colors.surface,
+        width: 48,
+        height: 48,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: pressed || saving ? 0.6 : 1,
@@ -29,8 +23,8 @@ export function ThemeToggle() {
     >
       <Ionicons
         name={mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
-        size={18}
-        color={colors.primary}
+        size={22}
+        color={colors.text}
       />
     </Pressable>
   );

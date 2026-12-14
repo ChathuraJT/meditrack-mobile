@@ -60,7 +60,7 @@ export function NearbyDevicesScreen() {
   );
   const active = state.scanning || state.starting;
   return (
-    <Screen withPattern>
+    <Screen>
       <View style={styles.heading}>
         <View style={[styles.icon, { backgroundColor: colors.button }]}>
           <Ionicons name="bluetooth" color="white" size={32} />

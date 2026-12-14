@@ -339,7 +339,7 @@ export function ChannelDoctorScreen() {
   };
 
   return (
-    <Screen withPattern>
+    <Screen>
       <AppText
         variant="heading"
         style={{ color: colors.text, textAlign: 'center' }}

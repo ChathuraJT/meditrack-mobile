@@ -126,7 +126,7 @@ export function RecoveryScreen() {
 
   if (loading)
     return (
-      <Screen withPattern>
+      <Screen>
         <ActivityIndicator
           color={careCardAccents.mint}
           accessibilityLabel="Loading recovery plan"
@@ -135,7 +135,7 @@ export function RecoveryScreen() {
     );
   if (error)
     return (
-      <Screen withPattern>
+      <Screen>
         <CareCard tone="mint">
           <AppText variant="heading">Could not load demo plan</AppText>
           <AppText muted>This is a simulated fetch error.</AppText>
@@ -145,7 +145,7 @@ export function RecoveryScreen() {
     );
 
   return (
-    <Screen withPattern>
+    <Screen>
       <View style={styles.demoBanner}>
         <Ionicons name="flask-outline" size={18} color={careCardAccents.mint} />
         <AppText variant="caption" style={styles.demoText}>
