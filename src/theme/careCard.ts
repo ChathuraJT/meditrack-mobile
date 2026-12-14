@@ -1,4 +1,4 @@
-import { colors as lightColors, useThemeColors } from './tokens';
+import { useThemeColors } from './tokens';
 
 /** Card accents by tone, taken from the care-area colours. */
 export type CardTone = 'blue' | 'amber' | 'mint' | 'purple';
@@ -18,8 +18,3 @@ export function useCareCardColors() {
     },
   };
 }
-
-export const careCardAccents = {
-  mint: lightColors.care.recovery.solid,
-  purple: lightColors.care.doctor.solid,
-};
