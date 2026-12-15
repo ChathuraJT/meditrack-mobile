@@ -43,7 +43,7 @@ function ConsentRoutes({ consent }: { consent: ConsentController }) {
   );
   if (destination === 'loading' || (!consentState.ready && !consentState.error))
     return (
-      <Screen>
+      <Screen edges={['top', 'left', 'right', 'bottom']}>
         <ActivityIndicator
           color={colors.primary}
           accessibilityLabel="Restoring your account"
@@ -53,7 +53,7 @@ function ConsentRoutes({ consent }: { consent: ConsentController }) {
     );
   if (!consentState.ready && consentState.error)
     return (
-      <Screen>
+      <Screen edges={['top', 'left', 'right', 'bottom']}>
         <AppText accessibilityRole="alert">{consentState.error}</AppText>
         <AppButton
           label="Retry loading choices"
@@ -63,7 +63,8 @@ function ConsentRoutes({ consent }: { consent: ConsentController }) {
     );
   if (auth.error && accepted)
     return (
-      <Screen>
+      <Screen edges={['top', 'left', 'right', 'bottom']}>
+        <AppText variant="heading">Can’t connect</AppText>
         <AppText accessibilityRole="alert">{auth.error}</AppText>
         <AppButton label="Try again" onPress={auth.retry} />
       </Screen>
