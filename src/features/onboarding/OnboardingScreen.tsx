@@ -3,7 +3,7 @@ import { AppText } from '@/components/ui/AppText';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { spacing, useThemeColors } from '@/theme/tokens';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -50,7 +50,7 @@ export function OnboardingScreen({ onComplete }: { onComplete?: () => void }) {
 
   const { width: windowWidth } = useWindowDimensions();
   const [width, setWidth] = useState(windowWidth);
-  const pager = useRef<ScrollView>(null);
+  const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [scrollX] = useState(() => new Animated.Value(0));
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);

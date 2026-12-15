@@ -143,7 +143,7 @@ export function LoginScreen() {
               autoComplete="current-password"
               textContentType="password"
               returnKeyType="go"
-              onSubmitEditing={submit}
+              onSubmitEditing={() => void submit()}
             />
             <Pressable
               accessibilityRole="button"
@@ -163,7 +163,7 @@ export function LoginScreen() {
               label="Sign In"
               loading={busy}
               disabled={!available}
-              onPress={submit}
+              onPress={() => void submit()}
             />
 
             <View style={styles.dividerContainer}>

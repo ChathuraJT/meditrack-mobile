@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import { useFontStyle } from '@/theme/fonts';
 import { radius, spacing, useThemeColors } from '@/theme/tokens';
@@ -7,7 +7,7 @@ import { radius, spacing, useThemeColors } from '@/theme/tokens';
 export function AppTextInput({
   style,
   ...props
-}: TextInputProps & { ref?: Ref<TextInput> }) {
+}: TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>> }) {
   const colors = useThemeColors();
   const fontStyle = useFontStyle();
   return (

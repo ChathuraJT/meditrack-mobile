@@ -144,7 +144,7 @@ export function SignupScreen() {
               label="Create Account"
               loading={busy}
               disabled={!available}
-              onPress={submit}
+              onPress={() => void submit()}
             />
           </View>
         </AppCard>

@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type Ref } from 'react';
+import { useId, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   View,
   StyleSheet,
@@ -12,7 +12,7 @@ import { radius, spacing, useThemeColors } from '@/theme/tokens';
 type Props = TextInputProps & {
   label: string;
   error?: string;
-  ref?: Ref<TextInput>;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
   rightAccessory?: ReactNode;
 };
 
